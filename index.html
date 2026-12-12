@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183f35">
+  <meta name="description" content="Diseña una reserva, restaura un paisaje y descubre qué puede aportar la optimización matemática a la conservación.">
+  <title>Mosaico · El reto de conservar</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO<span class="brand-sub">El reto de conservar</span></a>
+    <div class="header-right"><span class="edition">UN JUEGO DE DECISIONES</span><button class="quiet" id="help">Cómo jugar <span class="question">?</span></button></div>
+  </header>
+  <main>
+    <div class="intro-row"><div><div class="eyebrow">RESERVA DEL VALLE <span>/</span> LABORATORIO DE CONSERVACIÓN</div><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description"></p></div><div class="challenge-switch" aria-label="Elegir reto"><button id="level-0" aria-pressed="true"><span>01</span> Proteger</button><button id="level-1" aria-pressed="false"><span>02</span> Restaurar</button></div></div>
+    <div class="game-layout">
+      <section class="landscape" aria-labelledby="map-title">
+        <div class="map-top"><div><span class="live-dot"></span><h2 id="map-title">Tu paisaje, tus decisiones</h2></div><div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false">Óptimo</button></div><span class="map-scale" id="map-scale">16 parcelas · 4 especies</span></div>
+        <div class="map-surround"><div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 24 30"><path d="M12 2 20 25 12 20 4 25Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m12 2 0 18-8 5Z" fill="currentColor"/></svg></div><div class="map-grid" id="map" aria-label="Mapa de 16 parcelas"></div><div class="landscape-caption">VALLE DEL RÍO CLARO <span>PAISAJE FICTICIO</span></div></div>
+        <div class="tool-area"><div class="tool-label">ELIGE UNA ACCIÓN <span id="tool-hint">y pulsa una parcela</span></div><div class="tools" role="group" aria-label="Acción sobre las parcelas"><button class="tool active" id="tool-protect" data-tool="protect" aria-pressed="true"><span class="tool-icon" id="protect-icon"></span><span>Proteger<small>Asegura el hábitat actual</small></span><kbd>1</kbd></button><button class="tool" id="tool-restore" data-tool="restore" aria-pressed="false"><span class="tool-icon" id="restore-icon"></span><span>Restaurar<small>Recupera hábitat degradado</small></span><kbd>2</kbd></button><button class="tool eraser" id="tool-erase" data-tool="erase" aria-pressed="false"><span class="tool-icon" id="erase-icon"></span><span>Quitar<small>Retira una acción</small></span><kbd>3</kbd></button></div></div>
+        <div class="map-footer"><div class="map-legend"><span><i class="legend-dot protected"></i>Protegida</span><span><i class="legend-dot restored"></i>Restaurada</span><span><i class="legend-dot degraded"></i>Degradada</span></div><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar plan</button></div>
+      </section>
+      <aside class="sidebar">
+        <section class="goals-card"><div class="section-label">TU MISIÓN <span id="met-count">0 / 4</span></div><h2>Un futuro para las cuatro</h2><p>Reúne <strong>6 unidades de hábitat</strong> por especie al menor coste.</p><div id="species-trackers"></div><div class="cost-row"><div><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong></div><span class="parcel-count" id="parcel-count">0 parcelas</span></div><button class="primary" id="compare" disabled>Comparar con el óptimo <span id="compare-icon"></span></button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p><div class="best" id="best" hidden></div></section>
+        <section class="inspector" aria-labelledby="inspector-title"><div class="section-label">CUADERNO DE CAMPO <span id="inspect-id">A1</span></div><h3 id="inspector-title">Bosque del norte</h3><div id="inspect-content"></div></section>
+        <div class="field-note"><span id="note-icon"></span><p id="field-note"></p></div>
+      </aside>
+    </div>
+    <footer class="page-footer"><span>Una idea de <strong>José Salgado-Rojas</strong> · Prototipo educativo</span><button class="text-button" id="model-info">El modelo detrás del juego</button></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal"><div class="modal-top"><span class="eyebrow" id="modal-eyebrow">MOSAICO</span><button class="close" id="close-modal" aria-label="Cerrar ventana">×</button></div><div id="modal-body"></div></dialog>
+</body>
+</html>
