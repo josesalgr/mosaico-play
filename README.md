@@ -23,3 +23,7 @@ Fauna y plantas animadas ilustran la presencia de especies. Proteger señaliza u
 ## Acciones sobre el mapa
 
 Arrastra «Proteger», «Restaurar» o «Retirar» desde la barra superior hasta una parcela. Verás las zonas válidas y el coste antes de soltar. Restaurar está disponible en el reto 2, sobre terreno degradado. Soltar fuera cancela sin modificar el plan. También puedes pulsar una ficha y después una zona, o usar 1/2/3 y Enter. Escape cancela; Deshacer revierte la última intervención.
+
+## Mapa ampliado
+
+Mapa a todo el ancho, sin panel lateral de acciones. Una barra superior mantiene visibles el coste y las metas de las cuatro especies mientras te desplazas. Pulsa una especie para explorar su distribución y «Ver todas» para restablecer el paisaje.
