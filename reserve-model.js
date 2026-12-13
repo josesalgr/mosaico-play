@@ -30,8 +30,8 @@ export function assessReserveAction({plan,round:r,view='player'},action,index){
  if(!['protect','erase'].includes(action))return {allowed:false,reason:'En estas rondas eliges qué unidades proteger.'};
  if(!Number.isInteger(index)||index<0||index>=r.units.length)return {allowed:false,reason:'Suelta la ficha sobre una unidad del país.'};
  const cell=r.units[index],before=evaluateReserve(plan,r),selected=plan[index]==='protect';
- if(action==='protect'&&selected)return {allowed:false,reason:`${cell.id} ya está en tu red de reservas.`};
- if(action==='erase'&&!selected)return {allowed:false,reason:`${cell.id} no está seleccionada.`};
+ if(action==='protect'&&selected)return {allowed:false,reason:'Esta zona ya está en tu red de reservas.'};
+ if(action==='erase'&&!selected)return {allowed:false,reason:'Esta zona no está seleccionada.'};
  const candidate=[...plan];candidate[index]=action==='protect'?'protect':null;const after=evaluateReserve(candidate,r);
  const benefits=roundSpecies(r).flatMap(j=>{const delta=after.totals[j]-before.totals[j];return delta?[`${SPECIES[j].name} ${delta>0?'+':''}${delta}`]:[];}).join(' · ');
  return {allowed:true,cell,cost:action==='protect'?cell.cost:0,delta:after.cost-before.cost,totalBefore:before.cost,totalAfter:after.cost,benefits,completed:roundSpecies(r).filter(j=>before.totals[j]<r.targets[j]&&after.totals[j]>=r.targets[j]),habitat:action==='protect'?cell.v:[0,0,0,0],replaces:selected?'protect':null};
@@ -50,7 +50,7 @@ export function reserveComparison(player,optimal,r){
  const removed=r.units.flatMap((u,i)=>player[i]&&!optimal[i]?[i]:[]),added=r.units.flatMap((u,i)=>optimal[i]&&!player[i]?[i]:[]),kept=r.units.flatMap((u,i)=>optimal[i]&&player[i]?[i]:[]);
  const removedCost=removed.reduce((s,i)=>s+r.units[i].cost,0),addedCost=added.reduce((s,i)=>s+r.units[i].cost,0);
  let plan=[...player];const steps=[{plan:[...plan],cost:evaluateReserve(plan,r).cost,text:'Tu plan inicial',changed:null}];
- for(const i of removed){plan[i]=null;steps.push({plan:[...plan],cost:evaluateReserve(plan,r).cost,text:`Retirar ${r.units[i].id}: −${r.units[i].cost}`,changed:i});}
- for(const i of added){plan[i]='protect';steps.push({plan:[...plan],cost:evaluateReserve(plan,r).cost,text:`Incorporar ${r.units[i].id}: +${r.units[i].cost}`,changed:i});}
+ for(const i of removed){plan[i]=null;steps.push({plan:[...plan],cost:evaluateReserve(plan,r).cost,text:`Retirar una reserva: −${r.units[i].cost}`,changed:i});}
+ for(const i of added){plan[i]='protect';steps.push({plan:[...plan],cost:evaluateReserve(plan,r).cost,text:`Incorporar una reserva: +${r.units[i].cost}`,changed:i});}
  return {removed,added,kept,removedCost,addedCost,saving:removedCost-addedCost,steps};
 }

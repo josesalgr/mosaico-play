@@ -7,12 +7,12 @@
   <title>Mosaico · Reservas de Aralia</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./reserve-app.js?v=datos9"></script>
+  <script type="module" src="./reserve-app.js?v=integrado10"></script>
 <link rel="stylesheet" href="./wildlife.css?v=vida3">
 <link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
 <link rel="stylesheet" href="./game-screen.css?v=pantalla6">
 <link rel="stylesheet" href="./campaign.css?v=misiones7">
-<link rel="stylesheet" href="./reserves.css?v=datos9">
+<link rel="stylesheet" href="./reserves.css?v=integrado10">
 </head>
 <body>
   <header class="topbar">
@@ -37,17 +37,17 @@
             <div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div>
             <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false" aria-label="Ver solución óptima MILP">MILP</button><button id="view-changes" aria-pressed="false">Cambios</button></div>
             <details class="map-settings"><summary>Ajustes</summary><div class="settings-popover">
-        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Fichas con aportes</label><label><input id="show-costs" type="checkbox"> Coste en las fichas</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label></div>
+        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Aportes en el mapa</label><label><input id="show-costs" type="checkbox"> Coste en el mapa</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label></div>
               <p id="layer-description" class="layer-description" aria-live="polite"></p>
               <div class="map-legend"><span><i class="legend-dot protected"></i>Reserva seleccionada</span></div>
             </div></details>
           </div>
           <div class="difference-key difference-legend" id="difference-key" hidden><span class="kept">✓ Se mantiene</span><span class="removed">− Se retira</span><span class="added">+ Se incorpora</span></div>
         </div>
-        <div class="map-shell" id="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo de Aralia. Arrastra Proteger para seleccionar una reserva. Usa el zoom para explorar de cerca."><div class="world-canvas" id="map"></div></div><div class="zone-data-layer" id="zone-data-layer"></div><div class="zone-data-focus" id="zone-data-focus" hidden></div></div>
+        <div class="map-shell" id="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo de Aralia. Arrastra Proteger para seleccionar una reserva. Usa el zoom para explorar de cerca."><div class="world-canvas" id="map"></div></div></div>
         <div class="board-footer">
           <div class="action-dock-status" id="drag-status" role="status" aria-live="polite">Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.</div>
-          <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong id="inspector-title"></strong><span class="parcel-info-label">Ver hábitat</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
+          <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong id="inspector-title"></strong><span class="parcel-info-label">Ver aportes</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
           <div class="board-edit"><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar</button></div>
           <div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Ver el mapa completo">Ver todo</button><button id="zoom-in" aria-label="Acercar mapa">+</button></div>
         </div>

@@ -1,39 +1,52 @@
-// Place readable labels across the map surface, keeping them close to their units.
-// Rectangular minimum-cost assignment makes the same labels stable across renders.
-function assign(cost){
- const n=cost.length,m=cost[0]?.length??0,u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),way=Array(m+1).fill(0);
- for(let i=1;i<=n;i++){
-  p[0]=i;let j0=0;const min=Array(m+1).fill(Infinity),used=Array(m+1).fill(false);
-  do{used[j0]=true;const i0=p[j0];let delta=Infinity,j1=0;
-   for(let j=1;j<=m;j++)if(!used[j]){const value=cost[i0-1][j-1]-u[i0]-v[j];if(value<min[j]){min[j]=value;way[j]=j0;}if(min[j]<delta){delta=min[j];j1=j;}}
-   for(let j=0;j<=m;j++)if(used[j]){u[p[j]]+=delta;v[j]-=delta;}else min[j]-=delta;j0=j1;
-  }while(p[j0]!==0);
-  do{const j1=way[j0];p[j0]=p[j1];j0=j1;}while(j0!==0);
+// Fit a transparent data readout wholly inside a convex planning unit.
+// Three-variable linear program: maximize rectangle scale, subject to every edge.
+function solve3(rows){
+ const a=rows.map(r=>[...r]);
+ for(let c=0;c<3;c++){
+  let pivot=c;for(let i=c+1;i<3;i++)if(Math.abs(a[i][c])>Math.abs(a[pivot][c]))pivot=i;
+  if(Math.abs(a[pivot][c])<1e-9)return null;[a[c],a[pivot]]=[a[pivot],a[c]];
+  const d=a[c][c];for(let j=c;j<4;j++)a[c][j]/=d;
+  for(let i=0;i<3;i++)if(i!==c){const f=a[i][c];for(let j=c;j<4;j++)a[i][j]-=f*a[c][j];}
  }
- const result=Array(n);for(let j=1;j<=m;j++)if(p[j])result[p[j]-1]=j-1;return result;
+ return a.map(r=>r[3]);
 }
-export function zoneDataLayout(anchors,width,height,speciesCount){
- if(!anchors.length||width<1||height<1)return {cards:[],width:0,height:0,scale:1};
- const padding=5,baseW=speciesCount>2?90:112,baseH=speciesCount>2?64:50;
- let scale=1,cols=0,rows=0,w,h,gap;
- for(let attempt=0;attempt<80;attempt++){
-  w=baseW*scale;h=baseH*scale;gap=6*scale;
-  cols=Math.max(0,Math.floor((width-2*padding+gap)/(w+gap)));rows=Math.max(0,Math.floor((height-2*padding+gap)/(h+gap)));
-  if(cols*rows>=anchors.length)break;scale*=.94;
+function centroid(p){
+ let area=0,x=0,y=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],d=a[0]*b[1]-b[0]*a[1];area+=d;x+=(a[0]+b[0])*d;y+=(a[1]+b[1])*d;}
+ return [x/(3*area),y/(3*area)];
+}
+export function zoneDataLayout(polygon,speciesCount,{showCosts=true,maxScale=1.5,padding=6,columns=null}={}){
+ if(!columns){
+  const candidates=(speciesCount>2?[2,1,4]:speciesCount?[2,1]:[1]).map(c=>zoneDataLayout(polygon,speciesCount,{showCosts,maxScale,padding,columns:c}));
+  return candidates.reduce((best,c)=>c.scale>best.scale+1e-6?c:best);
  }
- if(!cols||!rows)return {cards:[],width:0,height:0,scale};
- const slots=[],left=(width-cols*w-(cols-1)*gap)/2,top=(height-rows*h-(rows-1)*gap)/2;
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)slots.push({x:left+x*(w+gap),y:top+y*(h+gap)});
- const assignment=assign(anchors.map(a=>slots.map(s=>(a.x-s.x-w/2)**2+(a.y-s.y-h/2)**2)));
- const cards=anchors.map((a,i)=>({...a,...slots[assignment[i]],anchorX:a.x,anchorY:a.y}));
- // Let labels approach their geographic anchors without creating overlaps.
- for(let iteration=0;iteration<36;iteration++)for(let i=0;i<cards.length;i++){
-  const c=cards[i],dx=(c.anchorX-w/2-c.x)*.35,dy=(c.anchorY-h/2-c.y)*.35;
-  for(const [mx,my] of [[dx,dy],[dx,0],[0,dy]]){
-   const x=c.x+mx,y=c.y+my;if(x<padding||y<padding||x+w>width-padding||y+h>height-padding)continue;
-   if(cards.some((b,j)=>j!==i&&x<b.x+w+2&&x+w+2>b.x&&y<b.y+h+2&&y+h+2>b.y))continue;
-   c.x=x;c.y=y;break;
+ const width=columns===1?60:columns*50,height=(showCosts?24:0)+Math.ceil(speciesCount/columns)*25,center=centroid(polygon);
+ if(!speciesCount)center[1]-=60; // In the optional fauna view, put cost above inhabitants.
+ const edges=polygon.map((a,i)=>{const b=polygon[(i+1)%polygon.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),nx=-dy/length,ny=dx/length;return [nx,ny,-(Math.abs(nx)*width/2+Math.abs(ny)*height/2),nx*a[0]+ny*a[1]+padding];});
+ const constraints=[...edges,[0,0,-1,-maxScale],[0,0,1,0]];
+ let scale=0;
+ for(let i=0;i<constraints.length;i++)for(let j=i+1;j<constraints.length;j++)for(let k=j+1;k<constraints.length;k++){
+  const v=solve3([constraints[i],constraints[j],constraints[k]]);
+  if(v&&v[2]>scale&&constraints.every(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]>=r[3]-1e-6))scale=v[2];
+ }
+ scale*=.985;
+ // Project the unit centroid into the feasible region for that rectangle size.
+ let feasible=polygon.map(p=>[...p]);
+ for(const [nx,ny,extent,b] of edges){
+  const next=[],distance=p=>nx*p[0]+ny*p[1]+extent*scale-b;
+  for(let i=0;i<feasible.length;i++){
+   const a=feasible[i],c=feasible[(i+1)%feasible.length],da=distance(a),dc=distance(c);
+   if(da>=0)next.push(a);
+   if((da>=0)!==(dc>=0)){const t=da/(da-dc);next.push([a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1])]);}
+  }
+  feasible=next;
+ }
+ let [x,y]=center;
+ if(!edges.every(r=>r[0]*x+r[1]*y+r[2]*scale>=r[3]-1e-6)){
+  let best=Infinity;
+  for(let i=0;i<feasible.length;i++){
+   const a=feasible[i],b=feasible[(i+1)%feasible.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((center[0]-a[0])*dx+(center[1]-a[1])*dy)/(dx*dx+dy*dy||1))),px=a[0]+t*dx,py=a[1]+t*dy,d=(px-center[0])**2+(py-center[1])**2;
+   if(d<best){best=d;x=px;y=py;}
   }
  }
- return {scale,width:w,height:h,cards};
+ return {x,y,scale,width,height,columns};
 }

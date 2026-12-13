@@ -56,50 +56,16 @@ dialog { max-width: 1080px; }
 }
 @media(prefers-reduced-motion:reduce) { .reserve-stamp { animation: none!important; } }
 
-/* Decision data stays legible in screen space while the country keeps its shape. */
-.zone-data-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
-.zone-data-leaders { position: absolute; inset: 0; pointer-events: none; }
-.zone-data-leaders path { stroke: #658474; stroke-width: 1.15; opacity: .6; fill: none; }
-.zone-data-leaders path.is-active { stroke: #244e3d; stroke-width: 2.5; opacity: 1; }
-.zone-data-card {
- position: absolute; pointer-events: auto; display: block; margin: 0;
- padding: calc(4px * var(--data-scale)) calc(7px * var(--data-scale));
- border: 1px solid #aebfa3; border-radius: calc(8px * var(--data-scale));
- background: #fffef7e8; color: #2a4736; box-shadow: 0 2px 6px #2547381c;
- text-align: left; cursor: pointer; touch-action: manipulation; line-height: 1.15;
-}
-.zone-data-card:hover, .zone-data-card:focus-visible { border-color: #315d3d; box-shadow: 0 0 0 2px #4e795b40; z-index: 2; background: #fffef7; }
-.zone-data-card.is-protected { border: 2px solid #34734a; background: #edf5e6f7; }
-.zone-data-card.is-protected .zone-data-head > strong::after { content: ' ✓'; font-size: .85em; color: #367344; }
-.zone-data-card.is-inspected { outline: 2px solid #517a42; outline-offset: 1px; }
-.zone-data-card.diff-added { border-color: #267caa; background: #eaf5fbf7; }
-.zone-data-card.diff-removed { border: 2px dashed #b45c52; background: #fff0eaf7; }
-.zone-data-card.drop-over { outline: 3px solid #578b46; outline-offset: 2px; background: #f0ffda; }
-.zone-data-card.drop-invalid { outline: 2px dashed #b45c52; }
-.zone-data-head { display: flex; justify-content: space-between; align-items: center; gap: calc(5px * var(--data-scale)); height: calc(20px * var(--data-scale)); }
-.zone-data-head > strong { font-size: calc(12px * var(--data-scale)); font-weight: 650; white-space: nowrap; }
-.zone-cost { display: flex; gap: calc(3px * var(--data-scale)); align-items: center; color: #715327; white-space: nowrap; }
-.zone-cost svg { width: calc(14px * var(--data-scale)); height: calc(14px * var(--data-scale)); }
-.zone-cost b { font-size: calc(14px * var(--data-scale)); font-variant-numeric: tabular-nums; }
-.zone-cost small { font-size: calc(10px * var(--data-scale)); }
-.zone-data-values { display: grid; grid-template-columns: repeat(var(--zone-columns,2),minmax(0,1fr)); gap: calc(2px * var(--data-scale)) calc(6px * var(--data-scale)); }
-.zone-species-value { display: flex; align-items: center; gap: calc(5px * var(--data-scale)); color: var(--value-color); min-width: 0; height: calc(18px * var(--data-scale)); }
-.zone-species-value svg { width: calc(17px * var(--data-scale)); height: calc(17px * var(--data-scale)); flex-shrink: 0; }
-.zone-species-value b { font-size: calc(14px * var(--data-scale)); font-weight: 750; font-variant-numeric: tabular-nums; }
-.zone-species-value.is-zero { color: #919b8c; }
-.zone-data-card .zone-data-values { column-gap: calc(2px * var(--data-scale)); }
-.zone-data-card .zone-species-value { gap: calc(2px * var(--data-scale)); }
-.zone-data-card .zone-species-value svg { width: calc(14px * var(--data-scale)); height: calc(14px * var(--data-scale)); }
-.zone-data-card .zone-cost small { display: none; }
-.zone-data-card .zone-data-head { height: calc(17px * var(--data-scale)); }
-.has-zone-data .parcel-badge, .has-zone-data .reserve-stamp { display: none; }
-.has-zone-data .country-unit-content { opacity: .35; }
-.has-zone-data .parcel-zone.data-card-hover .parcel-hit { stroke: #244f37; stroke-opacity: 1; stroke-width: 5; fill: #b7d48c; fill-opacity: .3; }
-.zone-data-focus { --data-scale: 1; position: absolute; z-index: 8; pointer-events: none; padding: 10px 12px; border: 1px solid #7d9d6d; border-radius: 10px; background: #fffef8; box-shadow: 0 5px 25px #234d3933; }
-.zone-data-focus .zone-data-head { height: 25px; padding-bottom: 5px; border-bottom: 1px solid #e0e7d5; margin-bottom: 5px; }
-.zone-data-focus .zone-data-head > strong { font-size: 15px; }
-.zone-data-focus .zone-data-values { gap: 5px; }
-.zone-data-focus .zone-species-value { height: 24px; gap: 7px; }
-.zone-data-focus .zone-species-value > span { flex: 1; font-size: 14px; }
-.zone-data-focus .zone-species-value b { font-size: 17px; }
-.zone-data-focus .zone-species-value svg { width: 21px; height: 21px; }
+/* Numbers belong to the land: transparent, fitted inside each polygon. */
+.zone-readout { user-select: none; }
+.zone-readout text { font-size: 24px; font-weight: 780; font-variant-numeric: tabular-nums; fill: currentColor; paint-order: stroke; stroke: #fffdeb; stroke-opacity: .92; stroke-width: 4px; stroke-linejoin: round; }
+.zone-readout svg { filter: drop-shadow(0 0 1.4px #fffdeeff); }
+.zone-readout .zone-cost { color: #70501c; }
+.zone-readout .zone-cost text { font-size: 23px; }
+.zone-readout .zone-species-value.is-zero { color: #778273; opacity: .8; }
+.zone-readout .zone-species-value.is-dimmed { opacity: .27; }
+.reserve-country .country-labels { opacity: .25; }
+.reserve-symbol { paint-order: stroke; stroke: #fffef2; stroke-width: 3px; stroke-linejoin: round; }
+.reserve-country .parcel-zone.just-protect .parcel-hit { animation: reserve-selection .6s ease; }
+@keyframes reserve-selection { 50% { fill-opacity: .5; } }
+@media(prefers-reduced-motion:reduce) { .reserve-country .parcel-zone.just-protect .parcel-hit { animation: none; } }

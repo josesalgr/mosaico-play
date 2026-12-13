@@ -37,7 +37,7 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
   if(!result.allowed)return result.reason;
   const delta=result.delta>0?`+${result.delta}`:String(result.delta);
   const replace=result.replaces&&action!=='erase'?` · sustituye ${result.replaces==='restore'?'restauración':'protección'}`:'';
-  return `${labels[action]} ${result.cell.id} · ${result.cost} créditos${replace}. ${result.benefits?result.benefits+'. ':''}${result.remaining!==undefined?'Quedarían '+result.remaining+' créditos.':'Tu plan: '+result.totalBefore+' → '+result.totalAfter+' ('+delta+').'}`;
+  return `${labels[action]} esta zona · ${result.cost} créditos${replace}. ${result.benefits?result.benefits+'. ':''}${result.remaining!==undefined?'Quedarían '+result.remaining+' créditos.':'Tu plan: '+result.totalBefore+' → '+result.totalAfter+' ('+delta+').'}`;
  }
  function updatePointer(x,y){
   if(!active?.moved)return;
