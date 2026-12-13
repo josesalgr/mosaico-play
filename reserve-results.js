@@ -1,4 +1,4 @@
-import {SPECIES,roundSpecies,evaluateReserve,revealSurvey} from './reserve-model.js?v=retos13';
+import {SPECIES,roundSpecies,evaluateReserve,revealSurvey} from './reserve-model.js?v=progreso14';
 import {icon} from './icons.js';
 export function comparisonCopy(r,saving,isMILP){
  const method=isMILP?'El MILP':'La referencia exacta';

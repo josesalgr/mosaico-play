@@ -1,6 +1,6 @@
-import {SPECIES,roundSpecies} from './reserve-model.js?v=retos13';
+import {SPECIES,roundSpecies} from './reserve-model.js?v=progreso14';
 import {icon} from './icons.js';
-import {zoneDataLayout} from './zone-data-layout.js?v=retos13';
+import {zoneDataLayout} from './zone-data-layout.js?v=progreso14';
 
 const coin='<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-1-2-6-1.6-6 1 0 2.8 6 1.8 6 4.5 0 2.6-5 3-6 1M12 5.5v13"/>';
 export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',purchased=false}={}){

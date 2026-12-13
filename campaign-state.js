@@ -1,5 +1,5 @@
-import {ROUNDS,evaluateReserve} from './reserve-model.js?v=retos13';
-import {restoreCoach} from './reserve-coach.js?v=retos13';
+import {ROUNDS,evaluateReserve} from './reserve-model.js?v=progreso14';
+import {restoreCoach} from './reserve-coach.js?v=progreso14';
 export const campaignStorageKey='mosaico-reserves-v3';
 const safePlan=(p,r)=>r.units.map((_,i)=>p?.[i]==='protect'?'protect':null);
 export function restoreCampaign(current,legacy){

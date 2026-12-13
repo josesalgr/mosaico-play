@@ -1,15 +1,28 @@
-import {roundSpecies,evaluateReserve,reserveComparison,SPECIES} from './reserve-model.js?v=retos13';
+import {roundSpecies,evaluateReserve,reserveComparison,SPECIES} from './reserve-model.js?v=progreso14';
 export const planKey=p=>p.map(x=>x==='protect'?'1':'0').join('');
-export const newCoach=()=>({checks:0,hints:0,revealed:false,lastCheck:null,elapsedMs:0,started:false,timed:false,optimalReached:false,bestMs:null});
+export const newCoach=()=>({checks:0,hints:0,revealed:false,lastCheck:null,previousCheck:null,elapsedMs:0,started:false,timed:false,optimalReached:false,bestMs:null});
+function restoreCheck(x,r){
+ if(!x||typeof x.key!=='string'||x.key.length!==r.units.length||!/^[01]+$/.test(x.key)||!['missing','improve','optimal'].includes(x.kind)||!Number.isFinite(x.cost)||x.cost<0)return null;
+ if(x.kind!=='missing'&&(!Number.isFinite(x.gap)||x.gap<0))return null;
+ return {key:x.key,kind:x.kind,cost:x.cost,gap:x.kind==='missing'?null:x.gap,method:['MILP','exact'].includes(x.method)?x.method:null};
+}
 export function restoreCoach(raw,r){
  const c=newCoach();if(!raw||typeof raw!=='object')return c;
  for(const key of ['checks','hints'])c[key]=Number.isSafeInteger(raw[key])&&raw[key]>=0?raw[key]:0;
  for(const key of ['revealed','started','timed','optimalReached'])c[key]=raw[key]===true;
  c.elapsedMs=Number.isFinite(raw.elapsedMs)&&raw.elapsedMs>=0?raw.elapsedMs:0;
  c.bestMs=Number.isFinite(raw.bestMs)&&raw.bestMs>=0?raw.bestMs:null;
- const x=raw.lastCheck;
- if(x&&typeof x.key==='string'&&x.key.length===r.units.length&&/^[01]+$/.test(x.key)&&['missing','improve','optimal'].includes(x.kind)&&Number.isFinite(x.cost)&&x.cost>=0&&(['improve','optimal'].includes(x.kind)?Number.isFinite(x.gap)&&x.gap>=0:true))c.lastCheck={key:x.key,kind:x.kind,cost:x.cost,gap:x.gap??null,method:['MILP','exact'].includes(x.method)?x.method:null};
+ c.lastCheck=restoreCheck(raw.lastCheck,r);c.previousCheck=c.lastCheck?restoreCheck(raw.previousCheck,r):null;
  return c;
+}
+export function recordCheck(coach,check){
+ if(coach.lastCheck?.key===check.key)return false;
+ coach.previousCheck=coach.lastCheck?{...coach.lastCheck}:null;
+ coach.lastCheck={...check};coach.checks++;return true;
+}
+export function checkProgress(current,previous){
+ const comparable=Boolean(current&&previous&&current.kind!=='missing'&&previous.kind!=='missing');
+ return {saving:comparable?previous.cost-current.cost:null,previousCost:previous?.cost??null,currentCost:current?.cost??null,gap:current?.kind==='missing'?null:current?.gap??null,comparable};
 }
 export function checkReserve(plan,r,reference=null){
  const e=evaluateReserve(plan,r),missing=roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]);
