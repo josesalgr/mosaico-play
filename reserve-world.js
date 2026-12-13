@@ -1,5 +1,5 @@
-import {COUNTRY,RIVER,SPECIES,roundSpecies} from './reserve-model.js?v=integrado10';
-import {zoneDataMarkup} from './zone-data.js?v=integrado10';
+import {COUNTRY,RIVER,SPECIES,roundSpecies} from './reserve-model.js?v=retos11';
+import {zoneDataMarkup} from './zone-data.js?v=retos11';
 import {animalSprite,inside} from './wildlife.js?v=reservas8';
 export const polygonPath=p=>`M${p.map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join('L')}Z`;
 export function polygonCenter(p){let a=0,x=0,y=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],cross=p[i][0]*q[1]-q[0]*p[i][1];a+=cross;x+=(p[i][0]+q[0])*cross;y+=(p[i][1]+q[1])*cross;}return [x/(3*a),y/(3*a)];}

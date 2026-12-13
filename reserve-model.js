@@ -16,16 +16,29 @@ function generateUnits(n,seed){const rng=random(seed+900),points=spreadPoints(n,
 });}
 const introPoints=[[300,205],[565,180],[885,235],[330,505],[645,475],[900,565]],introPolygons=partition(introPoints);
 const intro=[[8,[5,0,0,0]],[7,[2,3,0,0]],[6,[0,4,0,0]],[5,[3,0,0,0]],[6,[2,2,0,0]],[4,[0,2,0,0]]].map(([cost,v],i)=>({id:`Z0${i+1}`,name:`Unidad 0${i+1}`,cost,v,center:introPoints[i],polygon:introPolygons[i]}));
+const mainland=generateUnits(18,73);
+const newPrices=mainland.map(u=>({...u,cost:Math.max(2,u.cost+(u.v[1]>=3?7:u.v[0]>=3?-2:0))}));
+const estimates=newPrices.map(u=>u.v.map(v=>v?[Math.max(0,v-1),v+1]:[0,0]));
 export const ROUNDS=[
- {id:'aralia-6',name:'Primeras reservas',short:'6 zonas',units:intro,targets:[4,4,0,0],lesson:'Dos reservas que se complementan pueden cumplir las metas con menos coste que dos especialistas caros.'},
- {id:'aralia-18',name:'La combinación importa',short:'18 zonas',units:generateUnits(18,73),targets:[6,6,6,6],lesson:'La mejor unidad aislada puede aportar hábitat que otra reserva ya cubre. Evalúa el conjunto de especies y costes.'},
- {id:'aralia-42',name:'Muchas más combinaciones',short:'42 zonas',units:generateUnits(42,173),targets:[10,10,10,10],lesson:'Las reglas son las mismas. Crece el número de subconjuntos posibles y resulta más difícil comprobar a mano todos los intercambios.'}
+ {id:'aralia-6',name:'Primeras reservas',short:'Inicio',units:intro,targets:[4,4,0,0],news:'Protege suficiente hábitat para el búho y la rana al menor coste.',change:'6 zonas · 2 especies · datos conocidos',lesson:'Dos reservas que se complementan pueden cumplir las metas con menos coste que dos especialistas caros.'},
+ {id:'aralia-18',name:'La combinación importa',short:'Combinar',units:mainland,targets:[6,6,6,6],news:'Ahora hay cuatro especies. Busca zonas que se complementen y evita pagar por hábitat que ya cubres.',change:'18 zonas · 4 especies · datos conocidos',lesson:'La mejor unidad aislada puede aportar hábitat que otra reserva ya cubre. Evalúa el conjunto de especies y costes.'},
+ {id:'aralia-prices',name:'Cambian los precios',short:'Costes',units:newPrices,targets:[6,6,6,6],previousCosts:mainland.map(u=>u.cost),news:'Las zonas con al menos 3 unidades para la rana cuestan 7 créditos más. Entre las demás, las que aportan al menos 3 al búho cuestan 2 menos. El hábitat y las metas se mantienen.',change:'Mismas 18 zonas · solo cambian los costes',lesson:'Una red que era óptima puede dejar de serlo cuando cambian los precios. El MILP reorganiza el conjunto con los nuevos costes.'},
+ {id:'aralia-targets',name:'Metas más exigentes',short:'Metas',units:newPrices,targets:[8,8,6,9],news:'Se necesitan 8 unidades para el búho y la rana, 6 para la mariposa y 9 para la orquídea. Los terrenos, los aportes y los precios son los de la misión anterior.',change:'Mismas 18 zonas y costes · nuevas metas',lesson:'Reorganizar la red completa puede costar menos que limitarse a añadir reservas al plan anterior.'},
+ {id:'aralia-uncertainty',name:'¿Cuánto sabemos del hábitat?',short:'Incertidumbre',units:newPrices,targets:[8,8,6,9],uncertainty:{bounds:estimates},news:'Los aportes son estimaciones. Cada aporte positivo puede variar una unidad hacia arriba o abajo; un cero indica ausencia conocida. Consulta los rangos al tocar una zona. Decide antes de revelar el censo.',change:'≈ Estimaciones · rangos en «Ver aportes»',lesson:'El MILP encuentra el menor coste con las estimaciones. Un censo distinto puede hacer que cualquiera de las dos redes incumpla metas: optimizar no elimina la incertidumbre.'}
 ];
+// One reproducible census shared by both plans, drawn only after the decision.
+export function revealSurvey(r,seed){
+ if(!r.uncertainty)throw Error('Esta misión no tiene incertidumbre');
+ if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Semilla de censo inválida');
+ const rng=random(seed);
+ return {...r,uncertainty:null,revealed:true,units:r.units.map((u,i)=>({...u,v:r.uncertainty.bounds[i].map(([lo,hi])=>lo+Math.floor(rng()*(hi-lo+1)))}))};
+}
 export const roundSpecies=r=>r.targets.flatMap((t,j)=>t>0?[j]:[]);
 export const emptyPlan=r=>r.units.map(()=>null);
 export const combinationCount=r=>(2n**BigInt(r.units.length)).toLocaleString('es-ES');
 export function evaluateReserve(plan,r){let cost=0,count=0,valid=plan.length===r.units.length,totals=[0,0,0,0];r.units.forEach((u,i)=>{if(!plan[i])return;if(plan[i]!=='protect'){valid=false;return;}cost+=u.cost;count++;u.v.forEach((v,j)=>totals[j]+=v);});const species=roundSpecies(r),met=species.filter(j=>totals[j]>=r.targets[j]).length;return {cost,count,totals,valid,met,totalGoals:species.length,feasible:valid&&met===species.length};}
 export function assessReserveAction({plan,round:r,view='player'},action,index){
+ if(view==='closed')return {allowed:false,reason:'La decisión está cerrada. Compara los datos previstos y el censo revelado.'};
  if(view!=='player')return {allowed:false,reason:'Vuelve a «Tu plan» para elegir reservas.'};
  if(!['protect','erase'].includes(action))return {allowed:false,reason:'En estas rondas eliges qué unidades proteger.'};
  if(!Number.isInteger(index)||index<0||index>=r.units.length)return {allowed:false,reason:'Suelta la ficha sobre una unidad del país.'};
@@ -37,7 +50,7 @@ export function assessReserveAction({plan,round:r,view='player'},action,index){
  return {allowed:true,cell,cost:action==='protect'?cell.cost:0,delta:after.cost-before.cost,totalBefore:before.cost,totalAfter:after.cost,benefits,completed:roundSpecies(r).filter(j=>before.totals[j]<r.targets[j]&&after.totals[j]>=r.targets[j]),habitat:action==='protect'?cell.v:[0,0,0,0],replaces:selected?'protect':null};
 }
 export function buildReserveMILP(g,r){return {name:r.id,objective:{direction:g.GLP_MIN,name:'coste',vars:r.units.map((u,i)=>({name:`protect_${i}`,coef:u.cost}))},binaries:r.units.map((_,i)=>`protect_${i}`),subjectTo:roundSpecies(r).map(j=>({name:`habitat_${j}`,vars:r.units.flatMap((u,i)=>u.v[j]?[{name:`protect_${i}`,coef:u.v[j]}]:[]),bnds:{type:g.GLP_LO,lb:r.targets[j],ub:0}}))};}
-// Independent dynamic program over capped targets; never enumerates 2^42 plans.
+// Independent dynamic program over capped targets, without enumerating subsets.
 export function solveReserveExact(r){
  const multipliers=[1];for(let j=1;j<4;j++)multipliers[j]=multipliers[j-1]*(r.targets[j-1]+1);
  const encode=t=>t.reduce((key,v,j)=>key+v*multipliers[j],0),decode=key=>r.targets.map((t,j)=>Math.floor(key/multipliers[j])%(t+1));

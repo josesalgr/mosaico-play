@@ -19,7 +19,7 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
  }
  function arm(action){
   cancel();const button=tokens.find(b=>b.dataset.mapAction===action);
-  if(!button||button.disabled){onMessage(action==='restore'?'La restauración se desbloquea en la misión 3.':'Vuelve a «Tu plan» para intervenir.');return;}
+  if(!button||button.disabled){onMessage(action==='restore'?'La restauración se desbloquea en la misión 3.':getContext().view==='closed'||getContext().view==='evaluating'?getContext().instruction:'Vuelve a «Tu plan» para intervenir.');return;}
   armed=action;highlight(action);tokenState();announce(`${labels[action]} seleccionado. Pulsa una parcela o cancela con Escape.`);
  }
  function apply(action,index){const result=assess(getContext(),action,index);if(result.allowed)onApply(action,index);else onMessage(result.reason);return result.allowed;}

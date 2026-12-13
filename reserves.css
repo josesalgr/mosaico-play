@@ -69,3 +69,35 @@ dialog { max-width: 1080px; }
 .reserve-country .parcel-zone.just-protect .parcel-hit { animation: reserve-selection .6s ease; }
 @keyframes reserve-selection { 50% { fill-opacity: .5; } }
 @media(prefers-reduced-motion:reduce) { .reserve-country .parcel-zone.just-protect .parcel-hit { animation: none; } }
+.scenario-strip { flex-basis: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #647a56; font-size: 12px; min-height: 20px; }
+.basis-switch { display: flex; flex-shrink: 0; gap: 3px; }
+.basis-switch button { font-size: 12px; border: 1px solid #c9d6c0; padding: 3px 7px; border-radius: 5px; background: #fffef7; }
+.basis-switch button[aria-pressed=true] { color: white; background: #315d46; border-color: #315d46; }
+.brief-targets { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+.brief-targets span { display: flex; align-items: center; gap: 6px; background: #f0f4e9; padding: 7px 10px; border-radius: 7px; font-size: 14px; }
+.brief-targets svg { width: 23px; height: 23px; }
+.uncertainty-callout { background: #fff5dc; padding: 13px 17px; border-radius: 8px; color: #80622d; font-size: 14px; line-height: 1.65; }
+.survey-result { margin-top: 24px; padding: 18px; border: 1px solid #dbc694; border-radius: 10px; background: #fffaf0; }
+.survey-result h3 { font-size: 20px; margin: 0 0 10px; }
+.survey-result p { font-size: 14px; line-height: 1.7; color: #746545; }
+.survey-scores { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin-top: 15px; }
+.survey-scores > div { background: #f3ead4; border-radius: 8px; padding: 12px; }
+.survey-scores span,.survey-scores small { display: block; font-size: 13px; }
+.survey-scores strong { display: block; font-size: 26px; margin: 3px 0; }
+.habitat-check td.met { color: #316d48; }
+.habitat-check td.unmet { color: #a34a3c; font-weight: 650; }
+.habitat-range { font-weight: 600; }
+@media(max-width:1050px) { .challenge-switch .mission-name { font-size: 10px; } }
+@media(max-width:760px) {
+ .scenario-strip { flex-wrap: wrap; font-size: 11px; }
+ .survey-result { padding: 12px; }
+ .brief-targets span { font-size: 12px; padding: 6px 8px; }
+ .habitat-value .habitat-range { font-size: 9px; }
+}
+@media(max-width:450px) {
+ .topbar { gap: 3px; padding-inline: 7px; }
+ .brand { font-size: 14px; gap: 5px; }
+ .challenge-switch { gap: 0; padding: 2px; }
+ .challenge-switch button { padding: 4px; }
+ .challenge-switch .mission-number { width: 16px; height: 16px; }
+}
