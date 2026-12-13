@@ -1,6 +1,6 @@
 import {assessDrop} from './drop-rules.js?v=misiones7';
 
-export function createDirectActions({dock,map,viewport,status,getContext,onApply,onMessage,icon}){
+export function createDirectActions({dock,map,viewport,status,getContext,onApply,onMessage,icon,assess=assessDrop}){
  const tokens=Array.from(dock.querySelectorAll('[data-map-action]'));
  const labels={protect:'Proteger',restore:'Restaurar',erase:'Retirar'};
  let active=null,armed=null,hovered=null,ghost=null,preview=null,ignoreClickUntil=0,previousContext='',panFrame=null;
@@ -9,7 +9,7 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
  function clearFloating(){ghost?.remove();preview?.remove();ghost=preview=null;}
  function highlight(action){
   clearHighlight();
-  map.querySelectorAll('[data-cell]').forEach(e=>{const result=assessDrop(getContext(),action,Number(e.dataset.cell));e.classList.add(result.allowed?'drop-eligible':'drop-blocked');});
+  map.querySelectorAll('[data-cell]').forEach(e=>{const result=assess(getContext(),action,Number(e.dataset.cell));e.classList.add(result.allowed?'drop-eligible':'drop-blocked');});
  }
  function tokenState(){tokens.forEach(b=>b.setAttribute('aria-pressed',String(armed===b.dataset.mapAction)));dock.classList.toggle('has-armed-action',!!armed);viewport.classList.toggle('has-map-action',!!armed||!!active?.moved);}
  function cancel(message){
@@ -22,13 +22,13 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
   if(!button||button.disabled){onMessage(action==='restore'?'La restauración se desbloquea en la misión 3.':'Vuelve a «Tu plan» para intervenir.');return;}
   armed=action;highlight(action);tokenState();announce(`${labels[action]} seleccionado. Pulsa una parcela o cancela con Escape.`);
  }
- function apply(action,index){const result=assessDrop(getContext(),action,index);if(result.allowed)onApply(action,index);else onMessage(result.reason);return result.allowed;}
+ function apply(action,index){const result=assess(getContext(),action,index);if(result.allowed)onApply(action,index);else onMessage(result.reason);return result.allowed;}
  function hit(x,y){const element=document.elementFromPoint(x,y)?.closest('[data-cell]');return element&&map.contains(element)?Number(element.dataset.cell):null;}
  function mark(index,action){
   map.querySelectorAll('.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-over','drop-invalid'));
   hovered=index;
-  if(index===null)return assessDrop(getContext(),action,null);
-  const result=assessDrop(getContext(),action,index);
+  if(index===null)return assess(getContext(),action,null);
+  const result=assess(getContext(),action,index);
   map.querySelector(`[data-cell="${index}"]`)?.classList.add(result.allowed?'drop-over':'drop-invalid');
   return result;
  }

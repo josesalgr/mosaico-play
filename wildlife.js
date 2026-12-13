@@ -45,3 +45,5 @@ export function interventionScene({cell,index,polygon,center,action,clipId}){
  const stakes=action==='protect'?polygon.filter((_,k)=>k%2===0).map(([px,py])=>{const sx=px*.88+x*.12,sy=py*.88+y*.12;return `<g class="reserve-stake" transform="translate(${sx} ${sy})"><path d="M0 10V-17" stroke="#9b7d4c" stroke-width="3"/><path d="M0-17 17-11 0-5Z" fill="#467c4f" stroke="#e8edc2" stroke-width="1"/></g>`;}).join(''):'';
  return `<g class="intervention-scene" clip-path="url(#${clipId})" pointer-events="none" aria-hidden="true">${ground}${stakes}${action?reserveSign(x+12,Math.min(y+83,750),action==='restore'):''}</g>`;
 }
+
+export function animalSprite(species){return [OWL,FROG,BUTTERFLY,ORCHID][species];}

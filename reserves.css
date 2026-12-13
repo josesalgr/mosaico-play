@@ -1,0 +1,57 @@
+.mission-cost > span#round-scale { margin-top: 3px; font-size: 12px; color: #64785a; }
+.board-toolbar { flex-wrap: wrap; }
+.action-dock { flex-basis: 330px; }
+.difference-key { flex-basis: 100%; }
+.difference-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; font-size: 13px; }
+.difference-legend span { border-radius: 5px; padding: 3px 7px; }
+.difference-legend .kept { color: #356a49; background: #e7efdf; }
+.difference-legend .removed { color: #984b43; background: #f7e9e3; }
+.difference-legend .added { color: #246c95; background: #e3f0f7; }
+.reserve-country .country-labels { user-select: none; }
+.reserve-country .country-unit-content { user-select: none; }
+.reserve-country .is-protect .fauna-creature { filter: drop-shadow(0 0 5px #f4ffc8); }
+.reserve-country .parcel-zone.just-protect .reserve-stamp { animation: goal-celebration .6s ease; transform-box: fill-box; transform-origin: center; }
+.reserve-country .parcel-zone.drop-over .country-unit-content { filter: drop-shadow(0 0 5px #f9ffb9); }
+.reserve-country.mini-country .country-labels, .reserve-country.mini-country .river-flow { opacity: .4; }
+dialog { max-width: 1080px; }
+.brief-facts sup { font-size: 16px; }
+.scale-note { font-size: 14px; color: #657f64; line-height: 1.6; }
+.result-tag { display: inline-block; font-size: 14px; font-weight: 600; background: #e9f2df; color: #396543; border-radius: 7px; padding: 7px 12px; }
+.result-costs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.result-costs > div { padding: 12px 15px; border-radius: 9px; background: #f1f5ea; }
+.result-costs span { display: block; font-size: 14px; color: #637b5c; }
+.result-costs strong { display: block; margin-top: 3px; font-size: 30px; letter-spacing: -.5px; }
+.result-costs small { font-size: 15px; font-weight: 400; }
+.result-costs > div:last-child { background: #e4efd7; }
+.comparison { margin-top: 16px; }
+.comparison-card .reserve-country { border-radius: 7px; margin-top: 10px; border: 1px solid #cddac5; }
+.comparison-head { font-size: 14px; }
+.exchange-balance { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; padding: 14px; margin-top: 12px; background: #f4f6ed; border-radius: 8px; font-size: 14px; }
+.habitat-check { border-collapse: collapse; width: 100%; margin-top: 20px; font-size: 14px; }
+.habitat-check caption { text-align: left; font-weight: 650; color: #315a3e; margin-bottom: 10px; }
+.habitat-check th, .habitat-check td { padding: 9px 12px; border-bottom: 1px solid #dfe7d7; text-align: right; }
+.habitat-check th:first-child { text-align: left; }
+.habitat-check thead { color: #657b5e; background: #f2f6ec; }
+.habitat-check tbody td:nth-child(3) { color: #316d48; font-weight: 650; }
+.comparison-explanation { font-size: 15px; color: #607758; line-height: 1.7; margin: 14px 0; }
+#replay-caption { min-height: 42px; font-size: 13px; line-height: 1.55; }
+.replay-note { font-size: 13px; }
+.solver-proof { font-size: 12px; }
+@media(max-width:760px) {
+ .action-dock { flex-basis: 100%; }
+ .difference-key { gap: 5px 8px; font-size: 12px; }
+ .result-costs { gap: 7px; }
+ .result-costs > div { padding: 10px; }
+ .result-costs span { font-size: 12px; }
+ .result-costs strong { font-size: 25px; }
+ .result-costs small { font-size: 12px; }
+ .comparison { gap: 8px; }
+ .comparison-card { padding: 8px; }
+ .comparison-head { font-size: 12px; }
+ .habitat-check { font-size: 12px; }
+ .habitat-check th, .habitat-check td { padding: 8px 6px; }
+ .exchange-balance { gap: 8px 12px; font-size: 12px; }
+ .comparison-explanation { font-size: 14px; }
+ .views button { font-size: 11px; padding: 5px 6px; }
+}
+@media(prefers-reduced-motion:reduce) { .reserve-stamp { animation: none!important; } }

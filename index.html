@@ -3,46 +3,48 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183f35">
-  <meta name="description" content="Diseña una reserva, restaura un paisaje y descubre qué puede aportar la optimización matemática a la conservación.">
-  <title>Mosaico · El reto de conservar</title>
+  <meta name="description" content="Selecciona reservas en Aralia, un país ficticio, y compara tu solución con un MILP con los mismos datos, costes y metas.">
+  <title>Mosaico · Reservas de Aralia</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./campaign-app.js?v=misiones7"></script>
+  <script type="module" src="./reserve-app.js?v=reservas8"></script>
 <link rel="stylesheet" href="./wildlife.css?v=vida3">
 <link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
 <link rel="stylesheet" href="./game-screen.css?v=pantalla6">
 <link rel="stylesheet" href="./campaign.css?v=misiones7">
+<link rel="stylesheet" href="./reserves.css?v=reservas8">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO</a>
     <div class="current-challenge"><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description" class="sr-only"></p></div>
-    <nav class="challenge-switch" id="mission-nav" aria-label="Misiones del valle"></nav>
-    <button class="quiet" id="brief">Encargo</button>
+    <nav class="challenge-switch" id="mission-nav" aria-label="Rondas de selección de reservas"></nav>
+    <button class="quiet" id="brief">Ronda</button>
     <button class="quiet" id="help" aria-label="Cómo jugar"><span class="question">?</span></button>
   </header>
   <main>
     <section class="mission-bar" id="mission-bar" aria-label="Coste y objetivos del reto">
-      <div class="mission-cost"><span id="cost-label">Presupuesto disponible</span><strong id="cost">16 <small>créditos</small></strong><span id="spent">Gastados 0 / 16</span><span class="budget-meter"><i id="budget-fill"></i></span></div>
-      <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span id="goals-target">3 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div><div id="river-objective" hidden></div></div>
-      <div class="mission-compare"><button class="primary" id="compare" disabled>Evaluar plan</button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p></div>
+      <div class="mission-cost"><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><span id="round-scale">Ronda 1 · 6 unidades</span></div>
+      <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span id="goals-target">4 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div></div>
+      <div class="mission-compare"><button class="primary" id="compare" disabled>Comparar con MILP</button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p></div>
     </section>
     <div class="game-layout">
       <section class="landscape" aria-labelledby="map-title">
         <h2 class="sr-only" id="map-title">Explora el Valle del Río Claro</h2>
         <div class="board-toolbar">
-        <div class="action-dock" id="action-dock" role="group" aria-label="Acciones para arrastrar al mapa"><button type="button" class="action-token" data-map-action="protect" aria-label="Proteger: arrastra al mapa o pulsa para elegir una parcela" aria-pressed="false" draggable="false">Proteger</button><button type="button" class="action-token" data-map-action="restore" aria-label="Restaurar: arrastra a una zona degradada o pulsa para elegir una parcela" aria-pressed="false" draggable="false">Restaurar</button><button type="button" class="action-token" data-map-action="erase" aria-label="Retirar una intervención directamente del mapa" aria-pressed="false" draggable="false">Retirar</button></div>
+        <div class="action-dock" id="action-dock" role="group" aria-label="Acciones para arrastrar al mapa"><button type="button" class="action-token" data-map-action="protect" aria-label="Proteger: arrastra al mapa o pulsa para elegir una parcela" aria-pressed="false" draggable="false">Proteger</button><button type="button" class="action-token" data-map-action="erase" aria-label="Retirar una intervención directamente del mapa" aria-pressed="false" draggable="false">Retirar</button></div>
           <div class="board-tools">
             <div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div>
-            <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false">Óptimo</button></div>
+            <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false" aria-label="Ver solución óptima MILP">MILP</button><button id="view-changes" aria-pressed="false">Cambios</button></div>
             <details class="map-settings"><summary>Ajustes</summary><div class="settings-popover">
-        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Ver datos de hábitat</label><label><input id="show-costs" type="checkbox"> Ver costes</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label id="potential-label" hidden><input id="show-potential" type="checkbox"> Potencial al restaurar</label></div>
+        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Ver datos de hábitat</label><label><input id="show-costs" type="checkbox"> Ver costes</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label></div>
               <p id="layer-description" class="layer-description" aria-live="polite"></p>
-              <div class="map-legend"><span><i class="legend-dot protected"></i>Protegida</span><span><i class="legend-dot restored"></i>Restaurada</span><span><i class="legend-dot degraded"></i>Degradada</span></div>
+              <div class="map-legend"><span><i class="legend-dot protected"></i>Reserva seleccionada</span></div>
             </div></details>
           </div>
+          <div class="difference-key difference-legend" id="difference-key" hidden><span class="kept">✓ Se mantiene</span><span class="removed">− Se retira</span><span class="added">+ Se incorpora</span></div>
         </div>
-        <div class="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo del valle. Arrastra una acción sobre una parcela. Usa el zoom para explorar de cerca."><div class="world-canvas" id="map"></div></div></div>
+        <div class="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo de Aralia. Arrastra Proteger para seleccionar una reserva. Usa el zoom para explorar de cerca."><div class="world-canvas" id="map"></div></div></div>
         <div class="board-footer">
           <div class="action-dock-status" id="drag-status" role="status" aria-live="polite">Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.</div>
           <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong id="inspector-title"></strong><span class="parcel-info-label">Ver hábitat</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
@@ -52,7 +54,7 @@
         <div class="sr-only"><span id="explore-icon"></span><p id="map-guidance"></p></div>
       </section>
     </div>
-    <footer class="page-footer"><span>José Salgado-Rojas · Paisaje ficticio</span><button class="text-button" id="model-info">Modelo y reglas</button></footer>
+    <footer class="page-footer"><span>José Salgado-Rojas · Aralia, país ficticio</span><button class="text-button" id="model-info">Modelo y reglas</button></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="modal"><div class="modal-top"><span class="eyebrow" id="modal-eyebrow">MOSAICO</span><button class="close" id="close-modal" aria-label="Cerrar ventana">×</button></div><div id="modal-body"></div></dialog>

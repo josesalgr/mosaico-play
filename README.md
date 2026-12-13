@@ -1,11 +1,13 @@
-# Mosaico · Misiones de conservación
+# Mosaico · Reservas de Aralia
 
-Juego educativo de José Salgado-Rojas. [Jugar a Mosaico](https://josesalgr.github.io/mosaico-play/?v=misiones7).
+[Jugar a Mosaico](https://josesalgr.github.io/mosaico-play/?v=reservas8).
 
-Cuatro misiones progresivas: primeros refugios, selección de reservas, restauración y continuidad del río. Arrastra acciones, administra un presupuesto limitado y alcanza las metas de hábitat. Compara tu plan con un MIP y reproduce el intercambio hacia una solución de coste mínimo.
+Juego educativo de José Salgado-Rojas centrado en la selección de reservas: cumplir metas de hábitat al menor coste. Tres rondas de 6, 18 y 42 unidades en Aralia, un país ficticio. El jugador y el MILP usan los mismos datos, costes y metas.
 
-El mapa y los controles caben en una pantalla. El progreso se guarda en tu navegador. Las figuras ilustran presencia, no abundancia. Los datos y escenarios son ficticios; el juego explica sus supuestos en Modelo y reglas.
+La comparación visual explica qué reservas se mantienen, se retiran y se incorporan, cuánto se ahorra y cómo siguen cumpliéndose las metas. Incluye reproducción del intercambio y una vista de diferencias en el mapa principal. Si el jugador encuentra el óptimo, se reconoce. El mapa y los controles caben en una pantalla; el progreso se guarda en el navegador.
+
+Las figuras ilustran presencia, no abundancia. Datos y geografía ficticios; el modelo y sus supuestos se explican dentro del juego.
 
 ## Atribuciones
 
-Este despliegue incluye glpk.js 5.0.0 (GLPK en WebAssembly), bajo licencia GPL-3.0. La licencia se conserva en vendor/LICENSE. Fuente de la dependencia: https://github.com/jvail/glpk.js.
+Incluye glpk.js 5.0.0 (GLPK en WebAssembly), bajo licencia GPL-3.0, conservada en vendor/LICENSE. Fuente de la dependencia: https://github.com/jvail/glpk.js.
