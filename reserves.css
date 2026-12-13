@@ -62,11 +62,11 @@ dialog { max-width: 1080px; }
 .zone-readout svg { filter: drop-shadow(0 0 1.4px #fffdeeff); }
 .zone-readout .zone-cost { color: #70501c; }
 .zone-readout .zone-cost text { font-size: 23px; }
-.zone-readout .zone-range { font-size: 17px; fill: #4a5f4b; font-weight: 550; }
-.zone-readout .zone-before,.zone-readout .zone-arrow { font-size: 17px; fill: #6f7a6c; font-weight: 500; }
-.zone-readout .zone-change { font-size: 16px; font-weight: 700; }
-.zone-readout .zone-change.negative { fill: #a44c34; }
-.zone-readout .zone-change.positive { fill: #25718a; }
+.zone-readout .zone-probability { font-size: 20px; }
+.zone-readout .zone-before,.zone-readout .zone-arrow { font-size: 17px; fill: #596657; font-weight: 650; }
+.zone-readout .zone-outcome { font-size: 21px; }
+.zone-readout .zone-outcome.present { fill: #286347; }
+.zone-readout .zone-outcome.absent { fill: #8c4c36; }
 .coach-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-left: auto; }
 .coach-actions button { background: #fffef7; border: 1px solid #c9d6c0; color: #355d3b; border-radius: 6px; padding: 5px 8px; font-size: 12px; white-space: nowrap; }
 .coach-actions button:hover:not(:disabled) { background: #e8f0dd; }
@@ -143,7 +143,6 @@ dialog { max-width: 1080px; }
  .scenario-strip { flex-wrap: wrap; font-size: 11px; }
  .survey-result { padding: 12px; }
  .brief-targets span { font-size: 12px; padding: 6px 8px; }
- .habitat-value .habitat-range { font-size: 9px; }
 }
 @media(max-width:450px) {
  .map-click-hint { flex: 1; min-width: 0; gap: 5px; font-size: 11px; }

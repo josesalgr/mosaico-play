@@ -1,4 +1,4 @@
-import {roundSpecies,evaluateReserve,reserveComparison,SPECIES} from './reserve-model.js?v=progreso14';
+import {roundSpecies,evaluateReserve,reserveComparison,formatCoverage,SPECIES} from './reserve-model.js?v=presencia15';
 export const planKey=p=>p.map(x=>x==='protect'?'1':'0').join('');
 export const newCoach=()=>({checks:0,hints:0,revealed:false,lastCheck:null,previousCheck:null,elapsedMs:0,started:false,timed:false,optimalReached:false,bestMs:null});
 function restoreCheck(x,r){
@@ -26,14 +26,14 @@ export function checkProgress(current,previous){
 }
 export function checkReserve(plan,r,reference=null){
  const e=evaluateReserve(plan,r),missing=roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]);
- if(!e.feasible)return {key:planKey(plan),kind:'missing',cost:e.cost,gap:null,method:null,message:'Aún faltan '+missing.map(j=>`${r.targets[j]-e.totals[j]} de ${SPECIES[j].name}`).join(' · ')+'. Completa las metas antes de comparar el coste.'};
+ if(!e.feasible)return {key:planKey(plan),kind:'missing',cost:e.cost,gap:null,method:null,message:'Aún faltan '+missing.map(j=>`${formatCoverage(r,r.targets[j]-e.totals[j])} de ${SPECIES[j].name}`).join(' · ')+'. Completa las metas antes de comparar el coste.'};
  if(!reference||reference.status!=='optimal'||!evaluateReserve(reference.plan,r).feasible||evaluateReserve(reference.plan,r).cost!==reference.cost||reference.cost>e.cost)throw Error('Referencia óptima inconsistente');
  const gap=e.cost-reference.cost;
  return {key:planKey(plan),kind:gap?'improve':'optimal',cost:e.cost,gap,method:reference.method,message:gap?`¡Red conseguida! Estás a ${gap} ${gap===1?'crédito':'créditos'} del mínimo. Puedes reducir tu coste un ${Math.round(100*gap/e.cost)}%.`:`¡Has alcanzado el mínimo ${reference.method==='MILP'?'certificado por el MILP':'exacto'}! No hay una red de menor coste con estas reglas.`};
 }
 export function reserveHint(plan,r,reference=null){
  const e=evaluateReserve(plan,r),missing=roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]);
- if(missing.length){const j=missing.sort((a,b)=>(r.targets[b]-e.totals[b])-(r.targets[a]-e.totals[a]))[0];return {kind:'coverage',focus:r.units.flatMap((u,i)=>!plan[i]&&u.v[j]>0?[i]:[]),message:`Faltan ${r.targets[j]-e.totals[j]} de ${SPECIES[j].name}. Las zonas resaltadas aportan a esa especie. Busca una que también complemente las demás metas.`};}
+ if(missing.length){const j=missing.sort((a,b)=>(r.targets[b]-e.totals[b])-(r.targets[a]-e.totals[a]))[0];return {kind:'coverage',focus:r.units.flatMap((u,i)=>!plan[i]&&u.v[j]>0?[i]:[]),message:`Faltan ${formatCoverage(r,r.targets[j]-e.totals[j])} de ${SPECIES[j].name}. Las zonas resaltadas aportan a esa especie. Busca una que también complemente las demás metas.`};}
  const checked=checkReserve(plan,r,reference);if(checked.gap===0)return {kind:'optimal',focus:[],message:'Tu red ya tiene coste mínimo. Puedes avanzar a la siguiente misión.'};
  const redundant=r.units.flatMap((u,i)=>{if(!plan[i])return [];const candidate=[...plan];candidate[i]=null;return evaluateReserve(candidate,r).feasible?[i]:[];}).sort((a,b)=>r.units[b].cost-r.units[a].cost);
  if(redundant.length){const i=redundant[0];return {kind:'redundant',focus:[i],message:`Esta compra es redundante: retirarla mantiene todas las metas y ahorra ${r.units[i].cost} créditos.`};}

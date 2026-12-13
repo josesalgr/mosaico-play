@@ -6,33 +6,104 @@ export function insideCountry([x,y]){let inside=false;const p=COUNTRY.boundary;f
 function random(seed){let n=seed>>>0;return ()=>{n=(1664525*n+1013904223)>>>0;return n/4294967296;};}
 function clipHalfPlane(poly,a,b,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],dp=a*p[0]+b*p[1]-c,dq=a*q[0]+b*q[1]-c;if(dp<=1e-8)out.push(p);if(dp<0&&dq>0||dp>0&&dq<0){const t=dp/(dp-dq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}}return out;}
 export function partition(points){return points.map((p,i)=>{let polygon=COUNTRY.boundary.map(p=>[...p]);points.forEach((q,j)=>{if(i!==j)polygon=clipHalfPlane(polygon,2*(q[0]-p[0]),2*(q[1]-p[1]),q[0]**2+q[1]**2-p[0]**2-p[1]**2);});return polygon;});}
-function spreadPoints(n,seed){const rng=random(seed),points=[];for(let k=0;k<n;k++){let best,score=-1;for(let t=0;t<350;t++){const p=[155+rng()*905,125+rng()*560];if(!insideCountry(p))continue;const distance=points.length?Math.min(...points.map(q=>(p[0]-q[0])**2+(p[1]-q[1])**2)):1;const edge=Math.min(p[0]-95,1140-p[0],p[1]-45,745-p[1]);const s=distance*Math.min(1,edge/100);if(s>score){best=p;score=s;}}points.push(best);}return points;}
-function gaussian(x,y,cx,cy,rx,ry){return Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));}
-function riverDistance(x,y){let distance=Infinity;for(let i=1;i<RIVER.length;i++){const a=RIVER[i-1],b=RIVER[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));distance=Math.min(distance,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy));}return distance;}
-function generateUnits(n,seed){const rng=random(seed+900),points=spreadPoints(n,seed),polygons=partition(points);return points.map(([x,y],i)=>{
- const habitat=[Math.max(gaussian(x,y,310,220,340,270),gaussian(x,y,320,565,230,200)),Math.exp(-((riverDistance(x,y)/145)**2)),Math.max(gaussian(x,y,920,240,290,230),gaussian(x,y,510,650,300,190)),Math.max(gaussian(x,y,480,425,260,230),gaussian(x,y,920,565,230,210))];
- const v=habitat.map(value=>Math.max(0,Math.min(5,Math.round((value-.18)*5.5+(rng()-.5)*.8))));if(!v.some(Boolean))v[habitat.indexOf(Math.max(...habitat))]=1;
- return {id:`Z${String(i+1).padStart(2,'0')}`,name:`Unidad ${String(i+1).padStart(2,'0')}`,cost:3+Math.floor(rng()*7)+Math.floor(Math.max(...v)/3),v,center:[x,y],polygon:polygons[i]};
-});}
-const introPoints=[[300,205],[565,180],[885,235],[330,505],[645,475],[900,565]],introPolygons=partition(introPoints);
-const intro=[[8,[5,0,0,0]],[7,[2,3,0,0]],[6,[0,4,0,0]],[5,[3,0,0,0]],[6,[2,2,0,0]],[4,[0,2,0,0]]].map(([cost,v],i)=>({id:`Z0${i+1}`,name:`Unidad 0${i+1}`,cost,v,center:introPoints[i],polygon:introPolygons[i]}));
-const puzzlePoints=[[290,200],[550,180],[880,230],[275,470],[560,430],[870,470],[510,650],[820,650]],puzzlePolygons=partition(puzzlePoints);
-const puzzleData=[[5,[5,0,0,0]],[4,[2,2,0,0]],[5,[0,0,5,0]],[4,[4,0,1,0]],[5,[1,4,1,0]],[4,[0,2,3,0]],[4,[2,1,2,0]],[3,[0,3,1,0]]];
-const mainland=puzzleData.map(([cost,v],i)=>({id:`Z${i+1}`,name:'Zona',cost,v,center:puzzlePoints[i],polygon:puzzlePolygons[i]}));
-const newPrices=mainland.map(u=>({...u,cost:u.cost+(u.v[1]>=3?4:u.v[0]>=3?-1:0)}));
-const estimates=newPrices.map((u,i)=>u.v.map(v=>{const radius=Math.min(v,[0,1,2][i%3]);return [v-radius,v+radius];}));
-export const ROUNDS=[
- {id:'aralia-6',name:'Primeras reservas',short:'Inicio',units:intro,targets:[4,4,0,0],news:'Consigue 4 unidades de hábitat para el búho y la rana. Después intenta gastar menos sin perder las metas.',change:'Primer logro: consigue una red · después mejora su coste',lesson:'Dos reservas que se complementan pueden cumplir las metas con menos coste que dos especialistas caros.'},
- {id:'aralia-combine-8',name:'El falso chollo',short:'Combinar',units:mainland,targets:[4,4,4,0],news:'Tres especies, ocho zonas. Una compra barata puede salir cara si obliga a comprar otras para completar la red.',change:'8 zonas · búho, rana y mariposa · busca complementariedad',lesson:'El precio de una zona se entiende dentro de la combinación completa: lo barato por separado puede formar una red cara.'},
- {id:'aralia-uncertainty-8',name:'Lo que revela el censo',short:'Censo',units:newPrices,targets:[6,5,5,0],previousCosts:mainland.map(u=>u.cost),uncertainty:{bounds:estimates},news:'Mismas ocho zonas, nuevos precios y metas de 6 para el búho y 5 para la rana y la mariposa. Los aportes son estimaciones con rangos visibles en el mapa. Comprobar te permite mejorar sin cerrar el plan. Cuando decidas, cierra la red y revela el censo.',change:'Estimación [mín–máx] · comprueba antes de cerrar tu decisión',lesson:'El mínimo está certificado para las estimaciones. El censo es el mismo para las dos redes; un resultado favorable aislado puede deberse al azar.'}
-];
-// One reproducible census shared by both plans, drawn only after the decision.
-export function revealSurvey(r,seed){
- if(!r.uncertainty)throw Error('Esta misión no tiene incertidumbre');
- if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Semilla de censo inválida');
- const rng=random(seed);
- return {...r,uncertainty:null,revealed:true,forecast:r.units.map(u=>u.v),surveyBounds:r.uncertainty.bounds,units:r.units.map((u,i)=>({...u,v:r.uncertainty.bounds[i].map(([lo,hi])=>lo+Math.floor(rng()*(hi-lo+1)))}))};
+function makeUnits(points, data) {
+ const polygons = partition(points);
+ return data.map(([cost, v], i) => ({
+  id: `Z${i + 1}`, name: 'Zona', cost, v, center: points[i], polygon: polygons[i]
+ }));
 }
+
+const introPoints = [[300,205],[565,180],[885,235],[330,505],[645,475],[900,565]];
+const intro = makeUnits(introPoints, [
+ [6, [1,0,0,1]],
+ [5, [1,1,0,0]],
+ [3, [0,0,1,0]],
+ [4, [1,0,0,1]],
+ [5, [0,1,1,0]],
+ [2, [0,0,0,1]],
+]);
+
+const mainlandPoints = [
+ [250,188],[465,145],[693,163],[934,222],
+ [206,402],[438,377],[694,378],[980,420],
+ [330,601],[535,632],[752,646],[924,578],
+];
+const mainland = makeUnits(mainlandPoints, [
+ [6, [1,0,0,1]],
+ [5, [1,1,0,0]],
+ [4, [0,1,1,0]],
+ [5, [0,0,1,0]],
+ [4, [1,0,0,1]],
+ [6, [1,0,1,1]],
+ [5, [0,1,0,1]],
+ [3, [0,0,1,0]],
+ [3, [1,0,0,0]],
+ [4, [0,0,1,1]],
+ [5, [0,1,1,0]],
+ [2, [0,1,0,0]],
+]);
+// Probability coefficients are integer tenths of a zone.
+const probabilities = [
+ [9,0,2,9],
+ [9,5,0,3],
+ [2,9,5,0],
+ [0,0,9,2],
+ [9,0,0,5],
+ [5,2,9,9],
+ [0,9,2,9],
+ [0,0,9,3],
+ [5,0,2,0],
+ [3,0,5,9],
+ [0,9,9,0],
+ [0,5,3,0],
+];
+const uncertain = mainland.map((unit, i) => ({...unit, v: probabilities[i]}));
+export const ROUNDS = [
+ {
+  id: 'aralia-presence-6', name: 'Primeras reservas', short: 'Inicio', units: intro,
+  targets: [1,1,1,1],
+  news: 'Cuatro especies, seis zonas. Un 1 indica presencia y un 0, ausencia. Protege al menos una zona con presencia de cada especie.',
+  change: 'Una zona con presencia por especie · consigue la red al menor coste',
+  lesson: 'Una misma reserva cuenta para todas las especies que están presentes en ella.',
+ },
+ {
+  id: 'aralia-presence-12', name: 'El falso chollo', short: 'Combinar', units: mainland,
+  targets: [2,2,2,2],
+  news: 'Ahora hay doce zonas y necesitas dos zonas con presencia de cada especie. Busca compras que ayuden a cumplir varias metas a la vez.',
+  change: 'Dos zonas con presencia por especie · busca combinaciones',
+  lesson: 'Una zona barata puede obligarte a comprar más reservas. Compara el coste de la red completa.',
+ },
+ {
+  id: 'aralia-occurrence-12', name: 'Lo que revela el censo', short: 'Censo', units: uncertain,
+  targets: [20,20,20,20], valueScale: 10, uncertainty: true,
+  news: 'Ahora solo tienes probabilidades de presencia. Para cada especie, busca dos zonas ocupadas en promedio. Suma las probabilidades de sus zonas elegidas. Por ejemplo, 90 % + 90 % + 50 % equivale a 2,3 zonas esperadas.',
+  change: 'Suma las probabilidades por especie · cierra tu plan para revelar presencias',
+  lesson: 'El MILP minimiza el coste bajo las metas esperadas. La presencia observada puede variar de un censo a otro.',
+ },
+];
+
+// Draw each zone-species pair once using a common seed, after the player commits.
+export function revealSurvey(round, seed) {
+ if (!round.uncertainty) throw Error('Esta misión no tiene incertidumbre');
+ if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Semilla de censo inválida');
+ const rng = random(seed);
+ return {
+  ...round, uncertainty: false, revealed: true, valueScale: 1,
+  targets: round.targets.map(target => target / round.valueScale),
+  forecast: round.units.map(unit => unit.v.map(value => 100 * value / round.valueScale)),
+  units: round.units.map(unit => ({
+   ...unit, v: unit.v.map(value => Number(rng() < value / round.valueScale))
+  })),
+ };
+}
+
+export function formatCoverage(round, value) {
+ return (value / (round.valueScale ?? 1)).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+}
+export function zoneValue(round, value) {
+ return round.uncertainty ? `${100 * value / round.valueScale}%` : String(value);
+}
+
 export const roundSpecies=r=>r.targets.flatMap((t,j)=>t>0?[j]:[]);
 export const emptyPlan=r=>r.units.map(()=>null);
 export const combinationCount=r=>(2n**BigInt(r.units.length)).toLocaleString('es-ES');
@@ -46,7 +117,7 @@ export function assessReserveAction({plan,round:r,view='player'},action,index){
  if(action==='protect'&&selected)return {allowed:false,reason:'Esta zona ya está en tu red de reservas.'};
  if(action==='erase'&&!selected)return {allowed:false,reason:'Esta zona no está seleccionada.'};
  const candidate=[...plan];candidate[index]=action==='protect'?'protect':null;const after=evaluateReserve(candidate,r);
- const benefits=roundSpecies(r).flatMap(j=>{const delta=after.totals[j]-before.totals[j];return delta?[`${SPECIES[j].name} ${delta>0?'+':''}${delta}`]:[];}).join(' · ');
+ const benefits=roundSpecies(r).flatMap(j=>{const delta=after.totals[j]-before.totals[j];return delta?[`${SPECIES[j].name} ${delta>0?'+':''}${formatCoverage(r,delta)}`]:[];}).join(' · ');
  return {allowed:true,cell,cost:action==='protect'?cell.cost:0,delta:after.cost-before.cost,totalBefore:before.cost,totalAfter:after.cost,benefits,completed:roundSpecies(r).filter(j=>before.totals[j]<r.targets[j]&&after.totals[j]>=r.targets[j]),habitat:action==='protect'?cell.v:[0,0,0,0],replaces:selected?'protect':null};
 }
 export function buildReserveMILP(g,r){return {name:r.id,objective:{direction:g.GLP_MIN,name:'coste',vars:r.units.map((u,i)=>({name:`protect_${i}`,coef:u.cost}))},binaries:r.units.map((_,i)=>`protect_${i}`),subjectTo:roundSpecies(r).map(j=>({name:`habitat_${j}`,vars:r.units.flatMap((u,i)=>u.v[j]?[{name:`protect_${i}`,coef:u.v[j]}]:[]),bnds:{type:g.GLP_LO,lb:r.targets[j],ub:0}}))};}

@@ -1,12 +1,12 @@
-import {ROUNDS,evaluateReserve} from './reserve-model.js?v=progreso14';
-import {restoreCoach} from './reserve-coach.js?v=progreso14';
-export const campaignStorageKey='mosaico-reserves-v3';
+import {ROUNDS,evaluateReserve} from './reserve-model.js?v=presencia15';
+import {restoreCoach} from './reserve-coach.js?v=presencia15';
+export const campaignStorageKey='mosaico-reserves-v4';
 const safePlan=(p,r)=>r.units.map((_,i)=>p?.[i]==='protect'?'protect':null);
-export function restoreCampaign(current,legacy){
- const byId=[2,3].includes(current?.version)?current.missions:null;
- const plans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.plan??(i===0?legacy?.plans?.[i]:null),r));
- const bestPlans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.best??(i===0?legacy?.bestPlans?.[i]:null),r));
- const seen=ROUNDS.map((r,i)=>byId?.[r.id]?.seen===true||(!byId&&i===0&&legacy?.seen?.[i]===true));
+export function restoreCampaign(current){
+ const byId=current?.version===4?current.missions:null;
+ const plans=ROUNDS.map(r=>safePlan(byId?.[r.id]?.plan,r));
+ const bestPlans=ROUNDS.map(r=>safePlan(byId?.[r.id]?.best,r));
+ const seen=ROUNDS.map(r=>byId?.[r.id]?.seen===true);
  const coaches=ROUNDS.map(r=>restoreCoach(byId?.[r.id]?.coach,r));
  const surveys=ROUNDS.map((r,i)=>{
   const s=byId?.[r.id]?.survey;
@@ -22,5 +22,5 @@ export function restoreCampaign(current,legacy){
  return {round:index>=0?index:0,plans,bestPlans,seen,surveys,coaches,timerEnabled:current?.timerEnabled===true};
 }
 export function serializeCampaign(state,bestPlans){
- return {version:3,timerEnabled:state.timerEnabled===true,roundId:ROUNDS[state.round].id,missions:Object.fromEntries(ROUNDS.map((r,i)=>[r.id,{plan:state.plans[i],best:bestPlans[i],seen:state.seen[i],survey:state.surveys[i],coach:state.coaches[i]}]))};
+ return {version:4,timerEnabled:state.timerEnabled===true,roundId:ROUNDS[state.round].id,missions:Object.fromEntries(ROUNDS.map((r,i)=>[r.id,{plan:state.plans[i],best:bestPlans[i],seen:state.seen[i],survey:state.surveys[i],coach:state.coaches[i]}]))};
 }

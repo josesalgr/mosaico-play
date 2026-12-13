@@ -1,16 +1,16 @@
 # Mosaico · Reservas de Aralia
 
-[Jugar](https://josesalgr.github.io/mosaico-play/?v=progreso14).
+[Jugar](https://josesalgr.github.io/mosaico-play/?v=presencia15).
 
-Juego educativo de José Salgado-Rojas sobre selección de reservas: cumplir metas de hábitat al menor coste y medir tu distancia a un MILP con los mismos datos, costes y metas.
+Juego educativo de José Salgado-Rojas sobre selección de reservas: cumplir metas de representación al menor coste y medir tu distancia a un MILP con los mismos datos, costes y metas.
 
 Pulsa una zona para comprarla; vuelve a pulsarla para retirarla. Comprobar destaca el ahorro respecto al intento anterior y los créditos que faltan para el mínimo, sin enseñar la red óptima. El primer intento completo sirve de referencia; un intento más caro indica sobrecoste y las redes incompletas no reciben una mejora de eficiencia. Repetir la comprobación sin cambios mantiene el resultado, también al recargar. Puedes seguir probando, pedir pistas parciales o revelar voluntariamente la comparación completa. El cronómetro personal es opcional, sin cuenta atrás ni límite de intentos.
 
-Tres misiones: tutorial de 6 zonas; complementariedad en 8; incertidumbre de hábitat. Son los antiguos niveles 1, 2 y 5, ahora numerados 1, 2 y 3. Los dos últimos comparten exactamente el mismo mapa de 8 zonas. El tercero incorpora nuevos precios, metas e intervalos. Las partidas compatibles del antiguo nivel 5 se conservan. Costes y aportes se integran en los polígonos, sin tarjetas opacas ni identificadores visibles.
+Cuatro especies en tres misiones. En la primera hay seis zonas y la meta es una presencia por especie. La segunda tiene doce zonas y exige dos presencias por especie. En ambas, 1 representa presencia y 0 ausencia.
 
-En la última misión los rangos aparecen en el mapa. Cerrar plan y revelar censo congela ambas redes y las evalúa con el mismo censo, manteniendo oculta la red de referencia hasta que decidas verla. El mapa muestra previsión → censo y cambios con signo. El MILP optimiza con las estimaciones y no garantiza cumplir las metas bajo todos los escenarios.
+En la tercera misión juegas en las mismas doce zonas con probabilidades ficticias de presencia y una meta de dos zonas ocupadas en promedio por especie. Para evaluar el plan, se suman los porcentajes de las zonas seleccionadas. Al cerrar el plan se revela un mismo censo simulado para las dos redes. En cada zona, el mapa muestra el porcentaje previsto y el resultado binario. El coste mínimo se calcula con las probabilidades.
 
-El progreso, las comprobaciones, las ayudas y el censo se guardan localmente. De versiones anteriores se recupera el tutorial compatible; las redes antiguas no se asignan a los nuevos retos. Datos y geografía ficticios: las cantidades representan hábitat acreditado, no individuos ni garantía de persistencia poblacional. El modelo y sus supuestos se explican dentro del juego.
+La selección, las comprobaciones y el censo se guardan en el navegador. Las partidas anteriores se guardan por separado porque cambian los datos y las metas. La preferencia del cronómetro se conserva.
 
 ## Atribuciones
 
