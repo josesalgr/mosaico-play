@@ -6,8 +6,9 @@
   <meta name="description" content="Diseña una reserva, restaura un paisaje y descubre qué puede aportar la optimización matemática a la conservación.">
   <title>Mosaico · El reto de conservar</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css">
-  <script type="module" src="./map-app.js"></script>
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
+  <script type="module" src="./map-app.js?v=vida3"></script>
+<link rel="stylesheet" href="./wildlife.css?v=vida3">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +22,7 @@
         <div class="map-top"><div><span class="live-dot"></span><h2 id="map-title">Explora el Valle del Río Claro</h2></div><div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false">Óptimo</button></div><span class="map-scale">16 zonas de manejo</span></div>
         <div class="species-browser"><div class="layer-heading">¿DÓNDE VIVE CADA ESPECIE?<span>Pulsa para ver su distribución</span></div><div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div><div id="layer-description" class="layer-description" aria-live="polite"></div></div>
         <div class="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa desplazable. Selecciona una zona para explorar; no se aplican acciones al seleccionarla."><div class="world-canvas" id="map"></div></div><div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Encuadrar todo el valle">Encuadrar</button><button id="zoom-in" aria-label="Acercar mapa">+</button></div><span class="map-credit">VALLE DEL RÍO CLARO · PAISAJE FICTICIO</span></div>
-        <div class="map-display-options"><label><input id="show-costs" type="checkbox" checked> Ver costes</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label id="potential-label" hidden><input id="show-potential" type="checkbox"> Potencial al restaurar</label></div>
+        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Ver datos de hábitat</label><label><input id="show-costs" type="checkbox"> Ver costes</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label id="potential-label" hidden><input id="show-potential" type="checkbox"> Potencial al restaurar</label></div>
         <div class="explore-prompt"><span id="explore-icon"></span><p id="map-guidance">Explora una especie y pulsa una zona. Después elige qué hacer en ella.</p></div>
         <div class="map-footer"><div class="map-legend"><span><i class="legend-dot protected"></i>Protegida</span><span><i class="legend-dot restored"></i>Restaurada</span><span><i class="legend-dot degraded"></i>Degradada</span></div><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar plan</button></div>
       </section>

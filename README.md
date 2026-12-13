@@ -15,3 +15,7 @@ Los datos son ficticios. El juego incluye información sobre sus supuestos y reg
 ## Atribuciones
 
 Este despliegue incluye glpk.js 5.0.0 (GLPK en WebAssembly), bajo licencia GPL-3.0. La licencia se conserva en `vendor/LICENSE`. El código fuente original de esta dependencia está en https://github.com/jvail/glpk.js.
+
+## Paisaje con vida
+
+Fauna y plantas animadas ilustran la presencia de especies. Proteger señaliza una reserva y restaurar recupera visualmente vegetación, flores y zonas húmedas. La recuperación muestra el horizonte de diez años del modelo; los personajes no representan abundancias poblacionales.
