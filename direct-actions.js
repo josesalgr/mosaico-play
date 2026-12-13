@@ -1,11 +1,11 @@
 import {assessDrop} from './drop-rules.js?v=misiones7';
 
-export function createDirectActions({dock,map,viewport,status,getContext,onApply,onMessage,icon,assess=assessDrop}){
+export function createDirectActions({dock,map,viewport,status,getContext,onApply,onMessage,icon,assess=assessDrop,labelRoot=null}){
  const tokens=Array.from(dock.querySelectorAll('[data-map-action]'));
  const labels={protect:'Proteger',restore:'Restaurar',erase:'Retirar'};
  let active=null,armed=null,hovered=null,ghost=null,preview=null,ignoreClickUntil=0,previousContext='',panFrame=null;
  function announce(text){if(status.textContent!==text)status.textContent=text;}
- function clearHighlight(){map.querySelectorAll('.drop-eligible,.drop-blocked,.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-eligible','drop-blocked','drop-over','drop-invalid'));hovered=null;}
+ function clearHighlight(){[map,labelRoot].filter(Boolean).forEach(root=>root.querySelectorAll('.drop-eligible,.drop-blocked,.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-eligible','drop-blocked','drop-over','drop-invalid')));hovered=null;}
  function clearFloating(){ghost?.remove();preview?.remove();ghost=preview=null;}
  function highlight(action){
   clearHighlight();
@@ -23,13 +23,14 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
   armed=action;highlight(action);tokenState();announce(`${labels[action]} seleccionado. Pulsa una parcela o cancela con Escape.`);
  }
  function apply(action,index){const result=assess(getContext(),action,index);if(result.allowed)onApply(action,index);else onMessage(result.reason);return result.allowed;}
- function hit(x,y){const element=document.elementFromPoint(x,y)?.closest('[data-cell]');return element&&map.contains(element)?Number(element.dataset.cell):null;}
+ function hit(x,y){const element=document.elementFromPoint(x,y)?.closest('[data-cell],[data-label-cell]');return element&&(map.contains(element)||labelRoot?.contains(element))?Number(element.dataset.cell??element.dataset.labelCell):null;}
  function mark(index,action){
-  map.querySelectorAll('.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-over','drop-invalid'));
+  [map,labelRoot].filter(Boolean).forEach(root=>root.querySelectorAll('.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-over','drop-invalid')));
   hovered=index;
   if(index===null)return assess(getContext(),action,null);
   const result=assess(getContext(),action,index);
   map.querySelector(`[data-cell="${index}"]`)?.classList.add(result.allowed?'drop-over':'drop-invalid');
+  labelRoot?.querySelector(`[data-label-cell="${index}"]`)?.classList.add(result.allowed?'drop-over':'drop-invalid');
   return result;
  }
  function previewText(result,action){
@@ -90,13 +91,13 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
  document.addEventListener('pointercancel',e=>{if(active?.pointerId===e.pointerId)cancel('Arrastre cancelado. Tu plan no ha cambiado.');});
  window.addEventListener('blur',()=>{if(active||armed)cancel();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||armed)){e.preventDefault();cancel('Acción cancelada.');}});
- map.addEventListener('pointermove',e=>{if(!armed||active)return;const result=mark(hit(e.clientX,e.clientY),armed);announce(previewText(result,armed));});
+ for(const surface of [map,labelRoot].filter(Boolean))surface.addEventListener('pointermove',e=>{if(!armed||active)return;const result=mark(hit(e.clientX,e.clientY),armed);announce(previewText(result,armed));});
  map.addEventListener('pointerleave',()=>{if(armed&&!active){map.querySelectorAll('.drop-over,.drop-invalid').forEach(e=>e.classList.remove('drop-over','drop-invalid'));}});
  function handleMapClick(e){
   if(performance.now()<ignoreClickUntil)return true;
   if(!armed)return false;
-  const zone=e.target.closest('[data-cell]');if(!zone)return false;
-  const action=armed,index=Number(zone.dataset.cell);cancel();apply(action,index);return true;
+  const zone=e.target.closest('[data-cell],[data-label-cell]');if(!zone)return false;
+  const action=armed,index=Number(zone.dataset.cell??zone.dataset.labelCell);cancel();apply(action,index);return true;
  }
  function handleMapKey(e){if(!armed||!['Enter',' '].includes(e.key))return false;e.preventDefault();return handleMapClick(e);}
  function refresh(){
