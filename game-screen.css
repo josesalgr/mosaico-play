@@ -1,144 +1,149 @@
-/* The landscape is the main game surface; the mission stays in view. */
-:root { --mission-height: 108px; }
-main { max-width: 1920px; padding: 18px 20px 0; }
-.topbar { height: 58px; padding-inline: 24px; }
-.intro-row { margin-bottom: 16px; gap: 20px; }
-.intro-row h1 { font-size: 26px; margin: 6px 0; }
-.intro-row p { max-width: 1050px; font-size: 14px; }
-.game-layout { display: block; }
-.landscape { width: 100%; margin-top: 14px; }
-
-.mission-bar {
-  position: sticky; top: 8px; z-index: 40;
-  display: grid; grid-template-columns: 170px minmax(0, 1fr) 230px;
-  align-items: center; gap: 24px; padding: 14px 20px;
-  border: 1px solid #d2dfc8; border-radius: 14px; background: #fffef9;
-  box-shadow: 0 5px 22px #28433316;
-}
-.mission-cost { min-width: 0; }
-.mission-cost > span { display: block; color: #64785a; font-size: 14px; }
-.mission-cost > strong { display: block; font-size: 32px; line-height: 1.15; letter-spacing: -1px; margin: 3px 0; }
-.mission-cost > strong small { font-size: 14px; letter-spacing: 0; font-weight: 400; }
-.cost-detail { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 12px; color: #687e5b; }
-.cost-detail .best { padding: 0; margin: 0; border: 0; font-size: 12px; text-align: left; }
+/* A single game screen: fit the landscape to both available dimensions. */
+html { height: 100%; }
+body { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.sr-only { position: absolute!important; width: 1px!important; height: 1px!important; padding: 0!important; margin: -1px!important; overflow: hidden!important; clip-path: inset(50%); white-space: nowrap; border: 0!important; }
+.topbar { height: 44px; min-height: 44px; padding: 0 16px; gap: 20px; }
+.brand { font-size: 19px; gap: 10px; }
+.current-challenge { min-width: 0; flex: 1; }
+.current-challenge h1 { font-size: 16px; letter-spacing: -.3px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-switch { margin: 0; padding: 3px; border-radius: 9px; }
+.challenge-switch button { font-size: 13px; padding: 5px 12px; border-radius: 6px; }
+.quiet { font-size: 13px; gap: 7px; padding: 4px; white-space: nowrap; }
+main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 6px 12px 0; display: grid; grid-template-rows: auto minmax(0, 1fr) 22px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.mission-bar { min-width: 0; position: relative; top: auto; z-index: 10; display: grid; grid-template-columns: 140px minmax(0, 1fr) 210px; align-items: center; gap: 20px; padding: 7px 12px; border: 1px solid #d2dfc8; border-radius: 10px; background: #fffef9; box-shadow: 0 2px 10px #2843330b; }
+.mission-cost > span { display: block; font-size: 12px; color: #64785a; }
+.mission-cost > strong { display: block; font-size: 27px; line-height: 1.15; margin-top: 2px; letter-spacing: -.8px; }
+.mission-cost > strong small { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.cost-detail { display: none; }
 .mission-goals { min-width: 0; }
-.mission-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; line-height: 1.25; }
-.mission-heading h2 { font-size: 14px; }
-.mission-heading > span { font-size: 13px; color: #64785a; }
-.mission-heading > strong { margin-left: auto; font-size: 13px; color: #3a6944; }
+.mission-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; line-height: 1.2; }
+.mission-heading h2 { font-size: 13px; }
+.mission-heading > span { font-size: 12px; color: #64785a; }
+.mission-heading > strong { margin-left: auto; font-size: 12px; color: #3a6944; }
 .mission-bar #species-trackers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.mission-bar .species-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 6px; margin: 0; border-radius: 8px; }
-.mission-bar .species-row:hover { background: var(--species-bg); }
-.mission-bar .species-row[aria-pressed=true] { background: var(--species-bg); box-shadow: 0 0 0 1px var(--species-color); }
-.mission-bar .species-avatar { width: 32px; height: 36px; }
-.mission-bar .species-avatar svg { width: 26px; height: 26px; }
-.mission-bar .species-meta { margin-bottom: 5px; }
-.mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 14px; line-height: 1.15; }
-.mission-bar .species-meta strong { margin-bottom: 3px; }
-.mission-bar .progress { height: 5px; }
-.mission-compare .primary { min-height: 44px; padding: 11px 12px; font-size: 14px; }
-.mission-compare .compare-hint { font-size: 12px; line-height: 1.35; color: #687e5b; margin: 7px 0 0; text-align: center; }
-
-.map-top { height: 43px; padding-inline: 18px; }
-.species-browser { padding: 8px 18px; display: flex; align-items: center; gap: 16px; }
-.species-layers { flex: 0 0 auto; padding: 0; }
-.layer-button { font-size: 13px; min-height: 34px; padding: 5px 10px; }
-.layer-button svg { width: 20px; height: 20px; }
-.layer-description { margin: 0; font-size: 13px; min-height: 0; }
-.action-dock { top: calc(var(--mission-height) + 16px); padding: 10px 18px; }
-.action-token { min-height: 56px; padding: 8px 12px; }
-.action-token[aria-pressed=true] { padding: 7px 11px; }
-.action-token-copy small { font-size: 12px; }
-.action-dock-status { min-height: 0; padding: 6px 18px; font-size: 13px; }
-.map-viewport { aspect-ratio: 3 / 2; height: auto; max-height: none; }
-.world-canvas { min-width: 0; }
-.map-display-options label { font-size: 13px; }
-.explore-prompt { padding-block: 10px; }
-.toast { z-index: 50; }
-
-.parcel-details { display: flex; align-items: center; gap: 20px; padding: 14px 20px; border-top: 1px solid #dce5d2; background: #f7faef; position: relative; }
-.parcel-heading { display: flex; gap: 10px; align-items: center; min-width: 200px; }
-.parcel-heading > span { font-size: 14px; font-weight: 650; color: #416a3d; background: #e4eed8; padding: 6px 8px; border-radius: 7px; }
-.parcel-heading h3 { font-size: 16px; line-height: 1.4; margin: 0; }
-#inspect-content { display: flex; align-items: center; gap: 20px; padding-right: 20px; flex: 1; min-width: 0; }
-.parcel-details .habitat-values { min-width: 280px; margin: 0; }
-.parcel-details .habitat-value { padding: 6px 10px; }
-.parcel-details .habitat-value svg { display: inline-block; vertical-align: middle; margin: 0 4px 0 0; }
+.mission-bar .species-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 7px; padding: 3px 5px; margin: 0; border-radius: 6px; }
+.mission-bar .species-row:hover, .mission-bar .species-row[aria-pressed=true] { background: var(--species-bg); }
+.mission-bar .species-row[aria-pressed=true] { box-shadow: 0 0 0 1px var(--species-color); }
+.mission-bar .species-avatar { width: 26px; height: 28px; border-radius: 6px; }
+.mission-bar .species-avatar svg { width: 22px; height: 22px; }
+.mission-bar .species-meta { display: flex; justify-content: space-between; gap: 5px; margin-bottom: 5px; }
+.mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 14px; line-height: 1.15; margin: 0; white-space: nowrap; }
+.mission-bar .progress { display: block; width: 100%; height: 4px; }
+.mission-compare .primary { min-height: 36px; padding: 8px 10px; font-size: 13px; }
+.compare-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.game-layout { display: block; min-height: 0; min-width: 0; }
+.landscape { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; width: 100%; min-height: 0; margin: 0; overflow: visible; border-radius: 10px; box-shadow: 0 3px 14px #354a2810; }
+.board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; background: #f4f7ed; border-radius: 10px 10px 0 0; border-bottom: 1px solid #d4dfc8; }
+.action-dock { position: static; flex: 0 1 530px; min-width: 0; display: flex; gap: 8px; padding: 0; border: 0; background: none; }
+.action-token { min-width: 0; min-height: 40px; padding: 5px 10px; gap: 7px; border-radius: 8px; box-shadow: 0 2px 0 #b5c7a2; }
+.action-token[aria-pressed=true] { padding: 4px 9px; }
+.action-token-art { width: 26px; height: 28px; border-radius: 7px; }
+.action-token-art svg { width: 23px; height: 23px; }
+.action-token-copy strong { font-size: 14px; white-space: nowrap; }
+.action-token-copy small { display: none; }
+.action-grip { font-size: 18px; }
+.action-token[data-map-action=erase] { min-width: 96px; padding: 5px 9px; }
+.action-token[data-map-action=erase] .action-token-art { width: 23px; height: 26px; }
+.board-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.species-layers { padding: 0; }
+.layer-button { padding: 5px 9px; min-height: 32px; font-size: 13px; }
+.layer-button svg { width: 18px; height: 18px; }
+.views { white-space: nowrap; }
+.views button { font-size: 12px; padding: 5px 8px; }
+.map-settings { position: relative; }
+.map-settings > summary { cursor: pointer; list-style: none; border: 1px solid #ccd8bf; background: #fffef7; border-radius: 7px; font-size: 13px; padding: 7px 10px; }
+.map-settings > summary::-webkit-details-marker, .parcel-details > summary::-webkit-details-marker { display: none; }
+.map-settings[open] > summary { background: #e6eedc; }
+.settings-popover { position: absolute; z-index: 60; top: calc(100% + 10px); right: 0; width: 295px; max-width: calc(100vw - 32px); max-height: min(420px, 70dvh); overflow: auto; padding: 18px; border: 1px solid #cbd9bf; border-radius: 10px; background: #fffefa; box-shadow: 0 6px 30px #213f3430; }
+.map-display-options { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 0; border: 0; background: none; }
+.map-display-options label { font-size: 14px; }
+.map-display-options input { width: 16px; height: 16px; }
+.layer-description { font-size: 13px; line-height: 1.6; min-height: 0; margin: 16px 0; }
+.map-legend { font-size: 12px; flex-wrap: wrap; gap: 10px; }
+.map-shell { min-height: 0; min-width: 0; overflow: hidden; background: #e3e9d8; border-block: 0; }
+.map-viewport { width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; }
+.world-canvas { flex: none; min-width: 0!important; min-height: 0; height: auto; margin: auto; line-height: 0; }
+.world-map { display: block; width: 100%; height: auto; aspect-ratio: 3/2; }
+.map-viewport:not(.is-zoomed) { cursor: default; }
+.board-footer { position: relative; display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 4px 10px; border-top: 1px solid #d4dfc8; background: #fbfcf6; border-radius: 0 0 10px 10px; }
+.action-dock-status { min-width: 0; min-height: 0; flex: 1; padding: 0; border: 0; background: none; font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-edit { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.board-edit .text-button { font-size: 13px; padding: 5px 0; white-space: nowrap; }
+.zoom-controls { position: static; flex-shrink: 0; box-shadow: none; }
+.zoom-controls button { min-width: 30px; padding: 5px 8px; font-size: 18px; }
+.zoom-controls button#zoom-fit { font-size: 12px; padding-inline: 8px; }
+.parcel-details { position: static; min-width: 0; flex: 0 1 270px; padding: 0; border: 0; background: none; }
+.parcel-details > summary { display: flex; align-items: center; gap: 6px; padding: 5px 7px; list-style: none; border: 1px solid #d6e0cc; border-radius: 6px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.parcel-details > summary strong { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.parcel-details > summary > span:first-child { font-weight: 650; color: #3c6d40; }
+.parcel-info-label { color: #607c4f; }
+.parcel-popover { position: absolute; z-index: 60; right: 8px; bottom: calc(100% + 8px); width: 540px; max-width: calc(100vw - 42px); max-height: min(350px, 65dvh); overflow: auto; padding: 18px; border: 1px solid #cbd9bf; border-radius: 10px; background: #fffefa; box-shadow: 0 6px 30px #213f3430; }
+#inspect-content { display: block; padding-right: 14px; }
+.parcel-details .habitat-values { margin: 0 0 12px; }
 .parcel-details .habitat-value small { display: block; font-size: 12px; }
-.parcel-facts { display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.5; }
+.parcel-facts { font-size: 14px; line-height: 1.7; display: flex; flex-direction: column; gap: 5px; }
+.parcel-facts > small { color: #687e5b; font-size: 12px; }
 .parcel-facts .species-bit { margin-inline: 3px; }
-.parcel-facts > small { font-size: 12px; color: #687e5b; }
-.close-parcel { position: absolute; right: 12px; top: 10px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #e7efdc; font-size: 22px; }
-
-@media (min-width: 1450px) {
-  .mission-bar { grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 36px; }
-  .mission-bar .species-meta { display: flex; justify-content: space-between; gap: 8px; }
-  .mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 16px; }
-  .mission-bar .species-row { grid-template-columns: 38px minmax(0, 1fr); }
-  .mission-bar .species-avatar { width: 38px; height: 40px; }
-}
+.close-parcel { position: absolute; right: 5px; top: 5px; width: 26px; height: 26px; background: #eef3e7; border: 0; border-radius: 50%; font-size: 20px; }
+.page-footer { padding: 0 2px; font-size: 12px; line-height: 1.2; align-items: center; }
+.page-footer > span, .page-footer .text-button { max-width: none; font-size: 12px; white-space: nowrap; }
+.page-footer > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.page-footer .text-button { flex-shrink: 0; }
+.toast { z-index: 70; bottom: 58px; font-size: 13px; }
 @media (max-width: 1050px) {
-  main { padding-inline: 14px; }
-  .mission-bar { grid-template-columns: 145px minmax(0, 1fr); gap: 12px 20px; padding: 12px 16px; }
-  .mission-compare { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
-  .mission-compare .primary { width: auto; min-height: 36px; padding: 8px 14px; }
-  .mission-compare .compare-hint { margin: 0; text-align: left; }
-  .mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 14px; }
-  .parcel-details { flex-wrap: wrap; gap: 10px; }
-  #inspect-content { flex-basis: 100%; }
-}
-@media (max-width: 600px) {
-  main { padding: 12px 8px 0; }
-  .topbar { height: 52px; padding-inline: 14px; }
-  .topbar .quiet { font-size: 13px; }
-  .intro-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .intro-row h1 { font-size: 21px; }
-  .intro-row .eyebrow, .intro-row p { display: none; }
-  .intro-row .challenge-switch { margin: 0; padding: 3px; }
-  .challenge-switch button { font-size: 12px; padding: 9px 7px; }
-  .challenge-switch span { display: none; }
-  .mission-bar { top: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 10px; padding: 10px; border-radius: 10px; }
-  .mission-cost > span { font-size: 12px; }
-  .mission-cost > strong { font-size: 27px; margin: 2px 0; }
-  .mission-cost > strong small { font-size: 12px; }
-  .cost-detail { font-size: 12px; }
-  .cost-detail .best { display: none; }
-  .mission-compare { grid-column: 2; grid-row: 1; display: block; }
-  .mission-compare .primary { width: 100%; min-height: 40px; padding: 9px 7px; font-size: 12px; gap: 4px; }
-  .mission-compare .primary svg { display: none; }
-  .mission-compare .compare-hint { display: none; }
-  .mission-goals { grid-column: 1 / -1; grid-row: 2; }
-  .mission-heading { gap: 8px; margin-bottom: 4px; }
-  .mission-heading h2, .mission-heading > span, .mission-heading > strong { font-size: 12px; }
-  .mission-bar #species-trackers { gap: 5px; }
-  .mission-bar .species-row { display: block; padding: 5px 3px; text-align: center; }
+  .topbar { gap: 12px; }
+  .mission-bar { grid-template-columns: 115px minmax(0, 1fr) 185px; gap: 12px; }
+  .mission-bar .species-row { grid-template-columns: minmax(0, 1fr); }
   .mission-bar .species-avatar { display: none; }
-  .mission-bar .species-meta { margin-bottom: 5px; }
   .mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 13px; }
-  .mission-bar .species-meta strong { margin-bottom: 3px; }
-  .landscape { margin-top: 9px; border-radius: 11px; }
-  .map-top { height: 40px; padding-inline: 10px; }
-  .map-top h2 { font-size: 12px; }
-  .species-browser { padding: 7px 10px; gap: 10px; }
-  .layer-description { font-size: 12px; }
-  .layer-description strong { font-size: 12px; }
-  .layer-button { font-size: 12px; padding-inline: 7px; }
+  .mission-bar #species-trackers { gap: 8px; }
+  .action-dock { flex-basis: 440px; }
+  .action-token-copy strong { font-size: 13px; }
+  .action-grip { display: none; }
+  .parcel-details > summary strong { display: none; }
+  .parcel-details { flex: 0 0 auto; }
+}
+@media (max-width: 760px) {
+  .current-challenge { display: none; }
+  .topbar { justify-content: space-between; gap: 8px; padding-inline: 10px; }
+  .help-label { display: none; }
+  .brand { font-size: 17px; }
+  .mission-bar { grid-template-columns: 115px minmax(0, 1fr); gap: 6px 10px; padding: 7px 10px; }
+  .mission-compare { grid-column: 2; grid-row: 1; justify-self: end; width: min(100%, 220px); }
+  .mission-goals { grid-column: 1/-1; grid-row: 2; }
+  .mission-cost > strong { font-size: 25px; }
+  .mission-bar .species-meta { display: block; text-align: center; }
+  .mission-bar .species-meta strong { display: block; margin-bottom: 3px; }
+  .mission-bar .species-row { padding: 3px; }
+  .mission-bar #species-trackers { gap: 6px; }
+  .mission-heading { margin-bottom: 3px; }
+  .board-toolbar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  .action-dock { flex-basis: 100%; }
+  .board-tools { width: 100%; justify-content: space-between; }
+  .board-footer { gap: 8px; flex-wrap: wrap; padding: 5px 8px; }
+  .action-dock-status { flex-basis: 100%; font-size: 12px; height: 18px; }
+  .board-edit { margin-left: auto; }
+  .parcel-details { max-width: 100px; }
+  .page-footer, .page-footer > span, .page-footer .text-button { font-size: 11px; }
+}
+@media (max-width: 450px) {
+  main { padding-inline: 6px; }
+  .topbar { height: 40px; min-height: 40px; }
+  .challenge-switch button { font-size: 12px; padding-inline: 8px; }
+  .brand-mark { grid-template-columns: repeat(2, 6px); }
+  .brand-mark i { width: 6px; height: 6px; }
+  .mission-bar .species-meta strong, .mission-bar .species-meta span { font-size: 12px; }
+  .mission-compare .primary { font-size: 12px; padding-inline: 7px; }
+  .mission-compare .primary svg { display: none; }
+  .action-token { padding: 5px 7px; gap: 5px; }
+  .action-token[aria-pressed=true] { padding: 4px 6px; }
+  .action-token-copy strong { font-size: 13px; }
+  .action-token[data-map-action=erase] { min-width: 82px; flex: 0 0 auto; padding: 5px 7px; }
+  .action-token[data-map-action=erase] .action-token-copy { display: block; }
+  .action-token-art { width: 23px; height: 26px; }
+  .layer-button, .map-settings > summary { font-size: 12px; min-height: 28px; padding: 5px 8px; }
   .layer-button svg { display: none; }
-  .action-dock { top: calc(var(--mission-height) + 7px); padding: 8px; gap: 7px; }
-  .action-token { min-height: 55px; padding: 8px 7px; }
-  .action-token[aria-pressed=true] { padding: 7px 6px; }
-  .action-token-copy small { font-size: 10px; }
-  .action-dock-status { font-size: 12px; padding: 6px 10px; }
-  .map-viewport { height: 480px; aspect-ratio: auto; }
-  .world-canvas { min-width: 780px; }
-  .map-viewport.is-fit { height: auto; aspect-ratio: 3/2; }
-  .map-display-options { gap: 8px 12px; }
-  .map-display-options label { font-size: 12px; }
-  .parcel-details { padding: 12px; }
-  .parcel-heading h3 { font-size: 15px; }
-  #inspect-content { flex-direction: column; align-items: stretch; gap: 10px; padding-right: 0; }
-  .parcel-details .habitat-values { min-width: 0; }
-  .parcel-details .habitat-value { padding-inline: 4px; }
-  .parcel-facts { font-size: 13px; }
-  .page-footer { padding-inline: 4px; }
+  .board-edit { gap: 10px; }
+  .board-edit .text-button { font-size: 12px; }
+  .parcel-popover { max-width: calc(100vw - 28px); }
 }

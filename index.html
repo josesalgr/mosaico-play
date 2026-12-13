@@ -7,18 +7,19 @@
   <title>Mosaico · El reto de conservar</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./map-app.js?v=valle5"></script>
+  <script type="module" src="./map-app.js?v=pantalla6"></script>
 <link rel="stylesheet" href="./wildlife.css?v=vida3">
 <link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
-<link rel="stylesheet" href="./game-screen.css?v=valle5">
+<link rel="stylesheet" href="./game-screen.css?v=pantalla6">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO<span class="brand-sub">El reto de conservar</span></a>
-    <div class="header-right"><span class="edition">UN JUEGO DE DECISIONES</span><button class="quiet" id="help">Cómo jugar <span class="question">?</span></button></div>
+    <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO</a>
+    <div class="current-challenge"><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description" class="sr-only"></p></div>
+    <div class="challenge-switch" aria-label="Elegir reto"><button id="level-0" aria-pressed="true">Proteger</button><button id="level-1" aria-pressed="false">Restaurar</button></div>
+    <button class="quiet" id="help" aria-label="Cómo jugar"><span class="help-label">Cómo jugar</span><span class="question">?</span></button>
   </header>
   <main>
-    <div class="intro-row"><div><div class="eyebrow">RESERVA DEL VALLE <span>/</span> LABORATORIO DE CONSERVACIÓN</div><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description"></p></div><div class="challenge-switch" aria-label="Elegir reto"><button id="level-0" aria-pressed="true"><span>01</span> Proteger</button><button id="level-1" aria-pressed="false"><span>02</span> Restaurar</button></div></div>
     <section class="mission-bar" id="mission-bar" aria-label="Coste y objetivos del reto">
       <div class="mission-cost"><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><div class="cost-detail"><span id="parcel-count">0 parcelas</span><span class="best" id="best" hidden></span></div></div>
       <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span>6 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div></div>
@@ -26,18 +27,30 @@
     </section>
     <div class="game-layout">
       <section class="landscape" aria-labelledby="map-title">
-        <div class="map-top"><div><span class="live-dot"></span><h2 id="map-title">Explora el Valle del Río Claro</h2></div><div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false">Óptimo</button></div><span class="map-scale">16 zonas de manejo</span></div>
-        <div class="species-browser"><div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div><div id="layer-description" class="layer-description" aria-live="polite"></div></div>
+        <h2 class="sr-only" id="map-title">Explora el Valle del Río Claro</h2>
+        <div class="board-toolbar">
         <div class="action-dock" id="action-dock" role="group" aria-label="Acciones para arrastrar al mapa"><button type="button" class="action-token" data-map-action="protect" aria-label="Proteger: arrastra al mapa o pulsa para elegir una parcela" aria-pressed="false" draggable="false">Proteger</button><button type="button" class="action-token" data-map-action="restore" aria-label="Restaurar: arrastra a una zona degradada o pulsa para elegir una parcela" aria-pressed="false" draggable="false">Restaurar</button><button type="button" class="action-token" data-map-action="erase" aria-label="Retirar una intervención directamente del mapa" aria-pressed="false" draggable="false">Retirar</button></div>
-        <div class="action-dock-status" id="drag-status" role="status" aria-live="polite">Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.</div>
-        <div class="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa desplazable. Arrastra una acción sobre una parcela o pulsa una ficha y después una zona."><div class="world-canvas" id="map"></div></div><div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Encuadrar todo el valle">Encuadrar</button><button id="zoom-in" aria-label="Acercar mapa">+</button></div><span class="map-credit">VALLE DEL RÍO CLARO · PAISAJE FICTICIO</span></div>
+          <div class="board-tools">
+            <div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div>
+            <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false">Óptimo</button></div>
+            <details class="map-settings"><summary>Ajustes</summary><div class="settings-popover">
         <div class="map-display-options"><label><input id="show-data" type="checkbox"> Ver datos de hábitat</label><label><input id="show-costs" type="checkbox"> Ver costes</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label id="potential-label" hidden><input id="show-potential" type="checkbox"> Potencial al restaurar</label></div>
-        <div class="explore-prompt"><span id="explore-icon"></span><p id="map-guidance">Explora una especie y pulsa una zona. Después elige qué hacer en ella.</p></div>
-        <section class="parcel-details" id="parcel-details" aria-labelledby="inspector-title" hidden><div class="parcel-heading"><span id="inspect-id"></span><h3 id="inspector-title"></h3></div><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></section>
-        <div class="map-footer"><div class="map-legend"><span><i class="legend-dot protected"></i>Protegida</span><span><i class="legend-dot restored"></i>Restaurada</span><span><i class="legend-dot degraded"></i>Degradada</span></div><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar plan</button></div>
+              <p id="layer-description" class="layer-description" aria-live="polite"></p>
+              <div class="map-legend"><span><i class="legend-dot protected"></i>Protegida</span><span><i class="legend-dot restored"></i>Restaurada</span><span><i class="legend-dot degraded"></i>Degradada</span></div>
+            </div></details>
+          </div>
+        </div>
+        <div class="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo del valle. Arrastra una acción sobre una parcela. Usa el zoom para explorar de cerca."><div class="world-canvas" id="map"></div></div></div>
+        <div class="board-footer">
+          <div class="action-dock-status" id="drag-status" role="status" aria-live="polite">Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.</div>
+          <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong id="inspector-title"></strong><span class="parcel-info-label">Ver hábitat</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
+          <div class="board-edit"><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar</button></div>
+          <div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Ver el mapa completo">Ver todo</button><button id="zoom-in" aria-label="Acercar mapa">+</button></div>
+        </div>
+        <div class="sr-only"><span id="explore-icon"></span><p id="map-guidance"></p></div>
       </section>
     </div>
-    <footer class="page-footer"><span>Una idea de <strong>José Salgado-Rojas</strong> · Prototipo educativo</span><button class="text-button" id="model-info">El modelo detrás del juego</button></footer>
+    <footer class="page-footer"><span>José Salgado-Rojas · Paisaje ficticio</span><button class="text-button" id="model-info">Modelo y reglas</button></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="modal"><div class="modal-top"><span class="eyebrow" id="modal-eyebrow">MOSAICO</span><button class="close" id="close-modal" aria-label="Cerrar ventana">×</button></div><div id="modal-body"></div></dialog>

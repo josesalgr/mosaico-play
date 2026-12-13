@@ -26,7 +26,7 @@ let bestPlans=[0,1].map(l=>safePlan(stored?.bestPlans?.[l],l));
 state.best=bestPlans.map((p,l)=>evaluate(p,l).feasible?evaluate(p,l).cost:null);
 state.plans.forEach((p,l)=>{const e=evaluate(p,l);if(e.feasible&&(state.best[l]===null||e.cost<state.best[l])){state.best[l]=e.cost;bestPlans[l]=[...p];}});
 let tool='inspect',view='player',inspected=-1,history=[[],[]],reference=[null,null],toastTimer;
-let layer='all',potential=false,showCosts=false,showBorders=true,zoom=1,mapFit=false,dragged=false;
+let layer='all',potential=false,showCosts=false,showBorders=true,zoom=1,dragged=false;
 let showData=false,lastChange=null,effectTimer;
 let directActions=null;
 let glpkPromise=null;
@@ -48,12 +48,18 @@ function renderLayers(){
  $('#layer-description').innerHTML=layer==='all'?(showData?'<strong>Datos de hábitat:</strong> los símbolos numerados muestran las unidades que usa el modelo.':'<strong>Un valle con vida:</strong> búhos entre los árboles, ranas junto al agua y mariposas y orquídeas en los claros. Los animales ilustran presencia, no abundancia.'):`<strong>${SPECIES[Number(layer)].name}</strong> · ${SPECIES[Number(layer)].habitat} · hábitat en <strong>${count} parcelas</strong>. Las zonas sin presencia quedan atenuadas.`;
  if(potential&&state.level===1)$('#layer-description').innerHTML+=' <span class="layer-chip">Potencial de restauración · no modifica tu plan</span>';
 }
+function fitMapSize(){
+ const viewport=$('#map-viewport'),map=$('#map');
+ const rect=viewport.getBoundingClientRect(),fitted=Math.min(rect.width,rect.height*1.5);
+ map.style.width=`${Math.max(1,Math.floor(fitted*zoom))}px`;
+ viewport.classList.toggle('is-zoomed',zoom>1);
+ if(zoom===1){viewport.scrollLeft=0;viewport.scrollTop=0;}
+}
 function renderMap(){
  $('#map').innerHTML=worldMap({plan:visiblePlan(),level:state.level,layer,selected:inspected,potential,costs:showCosts,borders:showBorders,paths,showData,lastChange:lastChange?.level===state.level?lastChange:null});
- $('#map').style.width=`${zoom*100}%`;
- $('#map').classList.toggle('is-fit',mapFit);$('#map-viewport').classList.toggle('is-fit',mapFit);
- $('#zoom-out').disabled=zoom<=.8;
- $('#zoom-in').disabled=zoom>=1.8;directActions?.refresh();
+ fitMapSize();
+ $('#zoom-out').disabled=zoom<=1;
+ $('#zoom-in').disabled=zoom>=2.2;directActions?.refresh();
 }
 function renderTrackers(){
  $('#cost-label').textContent=view==='optimal'?'Coste del óptimo':'Coste de tu plan';
@@ -67,13 +73,13 @@ function renderTrackers(){
 function valueCards(v){return `<div class="habitat-values">${SPECIES.map((s,j)=>`<span class="habitat-value" style="--species-color:${s.color};--species-bg:${s.color}12">${icon(s.key)}<strong>${v[j]}</strong><small>${s.name}</small></span>`).join('')}</div>`;}
 function inspect(i){
  $('#parcel-details').hidden=i<0;
- if(i<0)return;
+ if(i<0){$('#parcel-details').open=false;return;}
  const c=CELLS[i],a=visiblePlan()[i],current=a==='restore'?c.restore.v:c.v;
  $('#inspect-id').textContent=c.id;$('#inspector-title').textContent=c.name;
  $('#inspect-content').innerHTML=`${valueCards(current)}<div class="parcel-facts"><span>${a==='restore'?'Restaurada':a==='protect'?'Protegida':'Sin intervención'} · Proteger: <strong>${c.cost} créditos</strong></span>${c.restore&&state.level===1?`<span>Restaurar: <strong>${c.restore.cost} créditos</strong> · Hábitat al restaurar: ${bits(c.restore.v,true)}</span>`:''}<small>Unidades de hábitat, no individuos. Arrastra una ficha al mapa para intervenir.</small></div>`;
 }
 function render(){
- const level=LEVELS[state.level];$('#level-title').textContent=level.name;$('#level-description').textContent=level.description;
+ const level=LEVELS[state.level];$('#level-title').textContent=level.name;$('#level-title').title=level.description;$('#level-description').textContent=level.description;
  $('#show-costs').checked=showCosts;$('#show-data').checked=showData;
  [0,1].forEach(l=>$('#level-'+l).setAttribute('aria-pressed',String(l===state.level)));
  $('#potential-label').hidden=state.level===0;$('#show-potential').checked=potential;
@@ -112,9 +118,9 @@ $('#show-data').addEventListener('change',e=>{showData=e.target.checked;renderLa
 $('#show-costs').addEventListener('change',e=>{showCosts=e.target.checked;renderMap();});
 $('#show-borders').addEventListener('change',e=>{showBorders=e.target.checked;renderMap();});
 $('#show-potential').addEventListener('change',e=>{potential=e.target.checked;render();});
-function changeZoom(delta){mapFit=false;zoom=Math.max(.8,Math.min(1.8,Math.round((zoom+delta)*10)/10));renderMap();}
+function changeZoom(delta){zoom=Math.max(1,Math.min(2.2,Math.round((zoom+delta)*10)/10));renderMap();}
 $('#zoom-in').addEventListener('click',()=>changeZoom(.2));$('#zoom-out').addEventListener('click',()=>changeZoom(-.2));
-$('#zoom-fit').addEventListener('click',()=>{mapFit=true;zoom=1;renderMap();$('#map-viewport').scrollTo({left:0,top:0,behavior:'smooth'});});
+$('#zoom-fit').addEventListener('click',()=>{zoom=1;renderMap();$('#map-viewport').scrollTo({left:0,top:0,behavior:'smooth'});});
 let dragStart=null;
 $('#map-viewport').addEventListener('pointerdown',e=>{dragged=false;if(e.pointerType==='mouse'&&e.button===0){dragStart={x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};}});
 $('#map-viewport').addEventListener('pointermove',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;if(Math.abs(dx)+Math.abs(dy)>7){dragged=true;e.currentTarget.classList.add('dragging');e.currentTarget.scrollLeft=dragStart.left-dx;e.currentTarget.scrollTop=dragStart.top-dy;}});
@@ -128,13 +134,13 @@ async function compare(){const level=state.level,player=[...state.plans[level]],
  $('#retry').addEventListener('click',()=>{setLevel(level);closeModal();});$('#explore-optimal').addEventListener('click',()=>{setLevel(level);view='optimal';render();closeModal();});$('#next-level')?.addEventListener('click',()=>{setLevel(1);closeModal();});
  }catch(error){console.error(error);toast('No se pudo completar la comparación. Tu plan está guardado; vuelve a intentarlo.');}finally{button.innerHTML=`Comparar con el óptimo <span>${icon('compare')}</span>`;button.disabled=!evaluate(state.plans[state.level],state.level).feasible;}}
 $('#compare').addEventListener('click',compare);
-function help(welcome=false){openModal('APRENDE JUGANDO · 5–10 MIN POR RETO',`<div class="welcome-leaf">${icon('leaf')}</div><h2 class="modal-title">Un paisaje. Cuatro especies.<br>Muchas decisiones posibles.</h2><p class="modal-intro">Eres responsable de la Reserva del Valle. Tu misión es alcanzar las metas de hábitat gastando lo mínimo. Al final, un optimizador resolverá el mismo problema que tú.</p><div class="steps"><div><span class="step-no">1</span><h3>Lee el paisaje</h3><p>Selecciona una especie para ver dónde vive. Activa «Ver datos de hábitat» y «Ver costes» si quieres consultar las cantidades del modelo. Los animales ilustran presencia, no número de individuos.</p></div><div><span class="step-no">2</span><h3>Construye tu plan</h3><p>Arrastra Proteger o Restaurar desde las fichas hasta una parcela. Antes de soltar verás el coste. También puedes pulsar una ficha y después la zona. Reúne 6 unidades por especie.</p></div><div><span class="step-no">3</span><h3>Descubre el óptimo</h3><p>Compara los dos planes y explora qué combinaciones permiten conservar con menos recursos.</p></div></div><div class="modal-callout"><strong>Después llega la restauración.</strong> En el segundo reto mantendrás el paisaje y las metas, y podrás recuperar cuatro parcelas degradadas. ¿Cambiará tu estrategia?</div><div class="modal-actions"><button class="primary" id="start">${welcome?'Empezar a conservar':'Volver al paisaje'}</button></div>`);$('#start').addEventListener('click',()=>{try{localStorage.setItem('mosaico-welcomed','1');}catch{}closeModal();});}
+function help(welcome=false){openModal('APRENDE JUGANDO · 5–10 MIN POR RETO',`<div class="welcome-leaf">${icon('leaf')}</div><h2 class="modal-title">Un paisaje. Cuatro especies.<br>Muchas decisiones posibles.</h2><p class="modal-intro">Eres responsable de la Reserva del Valle. Tu misión es alcanzar las metas de hábitat gastando lo mínimo. Al final, un optimizador resolverá el mismo problema que tú.</p><div class="steps"><div><span class="step-no">1</span><h3>Lee el paisaje</h3><p>Selecciona una especie para ver dónde vive. Abre «Ajustes» y activa «Ver datos de hábitat» o «Ver costes» para consultar las cantidades del modelo. Los animales ilustran presencia, no número de individuos.</p></div><div><span class="step-no">2</span><h3>Construye tu plan</h3><p>Arrastra Proteger o Restaurar desde las fichas hasta una parcela. Antes de soltar verás el coste. También puedes pulsar una ficha y después la zona. Reúne 6 unidades por especie.</p></div><div><span class="step-no">3</span><h3>Descubre el óptimo</h3><p>Compara los dos planes y explora qué combinaciones permiten conservar con menos recursos.</p></div></div><div class="modal-callout"><strong>Después llega la restauración.</strong> En el segundo reto mantendrás el paisaje y las metas, y podrás recuperar cuatro parcelas degradadas. ¿Cambiará tu estrategia?</div><div class="modal-actions"><button class="primary" id="start">${welcome?'Empezar a conservar':'Volver al paisaje'}</button></div>`);$('#start').addEventListener('click',()=>{try{localStorage.setItem('mosaico-welcomed','1');}catch{}closeModal();});}
 function modelInfo(){openModal('TRANSPARENCIA · EL MODELO',`<h2 class="modal-title">Las reglas detrás del paisaje</h2><div class="model-copy"><p>Este prototipo plantea un problema de selección de reservas y acciones. En cada parcela puedes elegir una acción o dejarla sin intervenir. El objetivo es minimizar el coste total y alcanzar al menos 6 unidades de hábitat para cada especie.</p><div class="formula">Minimizar ∑ costeᵢₐ · xᵢₐ<br>∑ hábitatᵢₐₛ · xᵢₐ ≥ 6, para cada especie s<br>∑ₐ xᵢₐ ≤ 1, para cada parcela i<br>xᵢₐ ∈ {0, 1}</div><h3>Una comparación con las mismas reglas</h3><p>El jugador y el optimizador disponen de los mismos datos, acciones y metas. El reto 1 tiene 16 variables binarias. El reto 2 tiene 20: proteger en las 16 parcelas y restaurar en las 4 degradadas. Restaurar incluye asegurar la parcela; su coste es total y su hábitat sustituye al de proteger, sin sumarlo dos veces.</p><h3>Qué representa el hábitat</h3><p>Datos ficticios y especies ilustrativas. Todas las contribuciones se evalúan al final de 10 años: proteger mantiene el hábitat actual y restaurar aporta el indicado en el cuaderno. Los animales animados ilustran presencia de especies, no número de individuos. La vegetación y las zonas húmedas recuperadas representan el resultado previsto de restaurar a diez años. Proteger conserva el hábitat existente. No hay azar, conectividad, dinámica poblacional ni costes de mantenimiento. El hábitat sin intervención no se acredita al plan. Alcanzar una meta de representación no equivale a demostrar persistencia de una población real.</p><h3>Cómo se calcula el óptimo</h3><p>Un solver MIP real, <a href="https://github.com/jvail/glpk.js" target="_blank" rel="noopener">GLPK / glpk.js 5.0.0</a>, resuelve el modelo binario en tu navegador. Solo se llama óptimo si el solver certifica optimalidad. Si GLPK no puede cargarse, se usa programación dinámica exacta y se identifica en los resultados.</p><p>El prototipo aún no ejecuta R ni <a href="https://josesalgr.github.io/multiscape/" target="_blank" rel="noopener">multiscape</a>. Su estructura de parcelas, acciones, costes y resultados permite preparar esa integración en una siguiente versión. Tus planes se guardan únicamente en este navegador.</p><p><a href="./vendor/LICENSE" target="_blank" rel="noopener">Licencia de GLPK / glpk.js</a> · <a href="./model.js" target="_blank" rel="noopener">Datos y formulación del escenario</a></p></div><div class="modal-actions"><button class="primary" id="model-close">Volver al juego</button></div>`);$('#model-close').addEventListener('click',closeModal);}
 $('#help').addEventListener('click',()=>help());$('#model-info').addEventListener('click',modelInfo);
 directActions=createDirectActions({dock:$('#action-dock'),map:$('#map'),viewport:$('#map-viewport'),status:$('#drag-status'),getContext:()=>({plan:state.plans[state.level],level:state.level,view}),onApply:(action,index)=>{inspected=index;applyAction(action);},onMessage:toast,icon});
 $('#explore-icon').innerHTML=icon('leaf');
 render();
 
-// Keep the action dock below the mission bar as its height changes on small screens.
-const missionSize=new ResizeObserver(([entry])=>{document.documentElement.style.setProperty('--mission-height',entry.target.getBoundingClientRect().height+'px');});
-missionSize.observe($('#mission-bar'));
+// Resize the landscape itself to fit the free space, preserving its 3:2 geography.
+const mapSize=new ResizeObserver(fitMapSize);
+mapSize.observe($('#map-viewport'));
