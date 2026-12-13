@@ -67,11 +67,11 @@ export const ROUNDS = [
   lesson: 'Una misma reserva cuenta para todas las especies que están presentes en ella.',
  },
  {
-  id: 'aralia-presence-12', name: 'El falso chollo', short: 'Combinar', units: mainland,
-  targets: [2,2,2,2],
-  news: 'Ahora hay doce zonas y necesitas dos zonas con presencia de cada especie. Busca compras que ayuden a cumplir varias metas a la vez.',
-  change: 'Dos zonas con presencia por especie · busca combinaciones',
-  lesson: 'Una zona barata puede obligarte a comprar más reservas. Compara el coste de la red completa.',
+  id: 'aralia-presence-12', name: 'Recupera cuatro créditos', short: 'Ahorrar', units: mainland,
+  targets: [2,2,2,2], challenge: {starterZones: [0,1,2,3,4], costGoal: 20},
+  news: 'Recibes una red de 24 créditos que ya protege dos zonas con presencia de cada especie. Reorganízala para gastar 20 o menos y conservar las cuatro metas.',
+  change: 'Tu red inicial cumple las cuatro metas. Recupera 4 créditos con un intercambio.',
+  lesson: 'En la red inicial, cada reserva cubre una meta que se perdería al retirarla por sí sola. Un intercambio de varias reservas permite cumplir las mismas metas con menos coste.',
  },
  {
   id: 'aralia-occurrence-12', name: 'Lo que revela el censo', short: 'Censo', units: uncertain,
@@ -106,6 +106,10 @@ export function zoneValue(round, value) {
 
 export const roundSpecies=r=>r.targets.flatMap((t,j)=>t>0?[j]:[]);
 export const emptyPlan=r=>r.units.map(()=>null);
+export function startingPlan(round) {
+ const zones = round.challenge?.starterZones ?? [];
+ return round.units.map((_, index) => zones.includes(index) ? 'protect' : null);
+}
 export const combinationCount=r=>(2n**BigInt(r.units.length)).toLocaleString('es-ES');
 export function evaluateReserve(plan,r){let cost=0,count=0,valid=plan.length===r.units.length,totals=[0,0,0,0];r.units.forEach((u,i)=>{if(!plan[i])return;if(plan[i]!=='protect'){valid=false;return;}cost+=u.cost;count++;u.v.forEach((v,j)=>totals[j]+=v);});const species=roundSpecies(r),met=species.filter(j=>totals[j]>=r.targets[j]).length;return {cost,count,totals,valid,met,totalGoals:species.length,feasible:valid&&met===species.length};}
 export function assessReserveAction({plan,round:r,view='player'},action,index){

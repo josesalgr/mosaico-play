@@ -1,4 +1,6 @@
 .mission-cost > span#round-scale { margin-top: 3px; font-size: 12px; color: #64785a; }
+.mission-cost > #round-scale.cost-goal { color: #735022; font-weight: 720; }
+.mission-cost > #round-scale.cost-goal-met { color: #286347; }
 .board-toolbar { flex-wrap: wrap; }
 .action-dock { flex-basis: 330px; }
 .difference-key { flex-basis: 100%; }

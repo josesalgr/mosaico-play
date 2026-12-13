@@ -1,16 +1,21 @@
-import {COUNTRY,SPECIES,ROUNDS,roundSpecies,emptyPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=presencia15';
-import {reserveWorld} from './reserve-world.js?v=censo16';
+import {COUNTRY,SPECIES,ROUNDS,roundSpecies,emptyPlan,startingPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=ahorro17';
+import {reserveWorld} from './reserve-world.js?v=ahorro17';
 import {icon} from './icons.js';
-import {newCoach,planKey,checkReserve,recordCheck,checkProgress,reserveHint,advanceClock,formatTime} from './reserve-coach.js?v=presencia15';
-import {campaignStorageKey,restoreCampaign,serializeCampaign} from './campaign-state.js?v=presencia15';
-import {targetChips,habitatTable,surveyResult,surveyProgress,personalSurveyResult,comparisonCopy} from './reserve-results.js?v=censo16';
+import {newCoach,planKey,checkReserve,recordCheck,checkProgress,reserveHint,advanceClock,formatTime} from './reserve-coach.js?v=ahorro17';
+import {campaignStorageKey,restoreCampaign,serializeCampaign} from './campaign-state.js?v=ahorro17';
+import {targetChips,habitatTable,surveyResult,surveyProgress,personalSurveyResult,comparisonCopy} from './reserve-results.js?v=ahorro17';
 
 const $=s=>document.querySelector(s);
 function stored(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 const restored=restoreCampaign(stored(campaignStorageKey)??stored('mosaico-reserves-v3')??stored('mosaico-reserves-v2'));
 const bestPlans=restored.bestPlans;
 const state={round:restored.round,plans:restored.plans,seen:restored.seen,surveys:restored.surveys,coaches:restored.coaches,timerEnabled:restored.timerEnabled};
-const completed=()=>bestPlans.map((p,i)=>ROUNDS[i].uncertainty?Boolean(state.surveys[i]):evaluateReserve(p,ROUNDS[i]).feasible);
+function missionComplete(index) {
+ const r=ROUNDS[index];
+ if(r.uncertainty)return Boolean(state.surveys[index]);
+ const best=evaluateReserve(bestPlans[index],r);
+ return best.feasible&&best.cost<=(r.challenge?.costGoal??Infinity);
+}
 let dataBasis=state.surveys[state.round]?'survey':'forecast';
 let view='player',layer='all',inspected=-1,zoom=1,showData=true,showCosts=true,showBorders=true;
 let lastChange=null,goalPops=[],effectTimer,toastTimer,dragged=false,dragStart=null,replayTimer=null,evaluating=false;
@@ -33,7 +38,7 @@ function closeModal(){stopReplay();$('#modal').close();}
 $('#close-modal').addEventListener('click',closeModal);$('#modal').addEventListener('close',stopReplay);
 $('#modal').addEventListener('click',e=>{if(e.target!==$('#modal'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();});
 
-function instruction(){const r=round(),e=evaluateReserve(ownPlan(),r);if(evaluating)return 'Resolviendo el mismo problema con el MILP…';if(decisionClosed())return 'Decisión cerrada. Alterna la previsión y el censo de tu red.';if(view!=='player')return 'Mismas metas y datos. Vuelve a «Tu plan» para cambiar tus reservas.';if(e.feasible)return checkedCurrent()?coachMessage():'¡Red conseguida! Pulsa Comprobar para saber cuánto puedes mejorar.';return `Pulsa zonas para comprar: faltan ${roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]).map(j=>`${formatCoverage(r,r.targets[j]-e.totals[j])} de ${SPECIES[j].name}`).join(' · ')}.`;}
+function instruction(){const r=round(),e=evaluateReserve(ownPlan(),r);if(evaluating)return 'Resolviendo el mismo problema con el MILP…';if(decisionClosed())return 'Decisión cerrada. Alterna la previsión y el censo de tu red.';if(view!=='player')return 'Mismas metas y datos. Vuelve a «Tu plan» para cambiar tus reservas.';if(r.challenge&&e.feasible)return checkedCurrent()?coachMessage():'Mantén las cuatro metas y comprueba cuánto puedes ahorrar.';if(e.feasible)return checkedCurrent()?coachMessage():'¡Red conseguida! Pulsa Comprobar para saber cuánto puedes mejorar.';return `Pulsa zonas para comprar: faltan ${roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]).map(j=>`${formatCoverage(r,r.targets[j]-e.totals[j])} de ${SPECIES[j].name}`).join(' · ')}.`;}
 function context(){return {plan:ownPlan(),round:round(),mission:round(),level:0,view:evaluating?'evaluating':decisionClosed()?'closed':view,instruction:instruction()};}
 function fitMapSize(){const viewport=$('#map-viewport'),r=viewport.getBoundingClientRect();$('#map').style.width=`${Math.max(1,Math.floor(Math.min(r.width,r.height*1.5)*zoom))}px`;viewport.classList.toggle('is-zoomed',zoom>1);if(zoom===1){viewport.scrollLeft=0;viewport.scrollTop=0;}}
 function renderMap(){
@@ -68,6 +73,10 @@ function renderTrackers(){
  const r=displayRound(),e=evaluateReserve(visiblePlan(),r),species=roundSpecies(r);
  $('#cost-label').textContent=view==='player'?'Coste de tu plan':dataBasis==='survey'?(reference[state.round]?.method==='exact'?'Coste plan exacto':'Coste plan MILP'):reference[state.round]?.method==='MILP'?'Coste óptimo MILP':'Coste óptimo exacto';$('#cost').innerHTML=`${e.cost} <small>créditos</small>`;
  $('#round-scale').textContent=`Misión ${state.round+1} · ${r.units.length} zonas`;$('#goals-target').textContent=r.uncertainty?'Zonas esperadas':r.revealed?'Zonas ocupadas':formatCoverage(r,r.targets[species[0]])+' por especie';
+ const goalReached=r.challenge&&checkedCurrent()&&coach().lastCheck.kind!=='missing'&&coach().lastCheck.cost<=r.challenge.costGoal;
+ $('#round-scale').classList.toggle('cost-goal',Boolean(r.challenge));
+ $('#round-scale').classList.toggle('cost-goal-met',Boolean(goalReached));
+ if(r.challenge)$('#round-scale').textContent=goalReached?'✓ Reto cumplido':`Reto · ${r.challenge.costGoal} cr o menos`;
  $('#met-count').textContent=`${e.met} / ${e.totalGoals}`;$('#species-trackers').style.gridTemplateColumns=`repeat(${species.length},minmax(0,1fr))`;
  if(viewingCensus()){
   $('#goals-target').textContent=`Previsión → censo · meta ${r.targets[species[0]]}`;
@@ -102,16 +111,17 @@ function inspect(){
 }
 function render(){
  const r=round();$('#level-title').textContent=`Aralia · ${r.name}`;$('#level-description').textContent=`País ficticio. ${r.units.length} unidades; minimiza el coste cumpliendo todas las metas de representación.`;
- $('#mission-nav').innerHTML=ROUNDS.map((item,i)=>`<button class="${completed()[i]?'mission-complete':''}" data-round="${i}" aria-label="Misión ${i+1}: ${item.name}" title="${item.name}" aria-pressed="${i===state.round}" ${evaluating?'disabled':''}><span class="mission-number">${i+1}</span><span class="mission-name">${item.short}</span></button>`).join('');
+ $('#mission-nav').innerHTML=ROUNDS.map((item,i)=>`<button class="${missionComplete(i)?'mission-complete':''}" data-round="${i}" aria-label="Misión ${i+1}: ${item.name}" title="${item.name}" aria-pressed="${i===state.round}" ${evaluating?'disabled':''}><span class="mission-number">${i+1}</span><span class="mission-name">${item.short}</span></button>`).join('');
  $('#map-title').textContent=`Aralia · ${r.units.length} unidades de planificación`;$('#show-data').checked=showData;$('#show-costs').checked=showCosts;
  $('#views').hidden=viewingCensus()||!reference[state.round]||!coach().revealed;$('#view-optimal').setAttribute('aria-label',reference[state.round]?.method==='exact'?'Ver referencia exacta':round().uncertainty?'Ver red del MILP calculada con las estimaciones':'Ver solución óptima MILP');$('#view-optimal').textContent=reference[state.round]?.method==='exact'?'Exacto':'MILP';for(const name of ['player','optimal','changes'])$('#view-'+name).setAttribute('aria-pressed',String(view===name));
  $('#undo').disabled=evaluating||decisionClosed()||!history[state.round].length||view!=='player';$('#reset').disabled=evaluating||decisionClosed()||!ownPlan().some(Boolean)||view!=='player';$('#map-guidance').textContent=instruction();$('#drag-status').textContent=instruction();
  renderLayers();renderMap();renderTrackers();renderScenario();renderCoach();inspect();save();
 }
 function showBrief(){
+ const useStarter=round().challenge&&planKey(ownPlan())!==planKey(startingPlan(round()));
  const r=round(),canCopy=state.round>=2&&!decisionClosed()&&!ownPlan().some(Boolean)&&state.plans[state.round-1].some(Boolean);
- openModal(`MISIÓN ${state.round+1} / ${ROUNDS.length} · RESERVAS DE ARALIA`,`<div class="brief-illustration">${icon('shield')}</div><h2 class="modal-title">${r.name}</h2><p class="modal-intro">${r.news}</p>${targetChips(r)}<div class="brief-facts"><span><strong>${r.units.length}</strong> zonas</span><span><strong>${roundSpecies(r).length}</strong> especies</span><span><strong>${state.round+1} / ${ROUNDS.length}</strong> misión</span></div><p class="scale-note">${state.round>1?'Son las mismas 12 zonas y los mismos precios. Puedes empezar con tu red anterior.':'Selecciona reservas que cumplan las metas al menor coste.'} El jugador y el MILP usan los mismos datos, costes y metas. Comprobar te dice cuánto puedes mejorar sin enseñar la solución. Las pistas y la revelación son voluntarias.</p>${r.uncertainty?'<p class="uncertainty-callout">Comprobar usa las probabilidades y mantiene oculta la red del MILP. Cuando cierres tu plan, verás qué especies aparecieron en cada zona comprada y qué metas se quedaron cortas.</p>':''}<p class="brief-instruction">Pulsa una zona para comprarla. Aparecerá una moneda dorada con su coste. Vuelve a pulsarla para retirarla. Puedes deshacer antes de comparar.</p><div class="modal-actions">${canCopy?'<button class="secondary" id="copy-plan">Probar mi red anterior</button>':''}<button class="primary" id="start-round">${decisionClosed()?'Volver al resultado':state.seen[state.round]?'Volver al mapa':'Empezar misión'}</button></div>`);
- const start=()=>{state.seen[state.round]=true;if(state.timerEnabled||ownPlan().some(Boolean))startAttempt();render();closeModal();};$('#start-round').addEventListener('click',start);$('#copy-plan')?.addEventListener('click',()=>{state.plans[state.round]=[...state.plans[state.round-1]];start();});
+ openModal(`MISIÓN ${state.round+1} / ${ROUNDS.length} · RESERVAS DE ARALIA`,`<div class="brief-illustration">${icon('shield')}</div><h2 class="modal-title">${r.name}</h2><p class="modal-intro">${r.news}</p>${targetChips(r)}<div class="brief-facts"><span><strong>${r.units.length}</strong> zonas</span><span><strong>${roundSpecies(r).length}</strong> especies</span><span><strong>${state.round+1} / ${ROUNDS.length}</strong> misión</span></div><p class="scale-note">${state.round>1?'Son las mismas 12 zonas y los mismos precios. Puedes empezar con tu red anterior.':r.challenge?'Las metas pueden quedar pendientes durante el intercambio. Vuelve a cumplirlas para comparar el coste.':'Selecciona reservas que cumplan las metas al menor coste.'} El jugador y el MILP usan los mismos datos, costes y metas. Comprobar te dice cuánto puedes mejorar sin enseñar la solución. Las pistas y la revelación son voluntarias.</p>${r.uncertainty?'<p class="uncertainty-callout">Comprobar usa las probabilidades y mantiene oculta la red del MILP. Cuando cierres tu plan, verás qué especies aparecieron en cada zona comprada y qué metas se quedaron cortas.</p>':''}<p class="brief-instruction">Pulsa una zona para comprarla. Aparecerá una moneda dorada con su coste. Vuelve a pulsarla para retirarla. Puedes deshacer antes de comparar.</p><div class="modal-actions"> ${useStarter?'<button class="secondary" id="use-starter">Cargar red inicial de 24 cr</button>':''}${canCopy?'<button class="secondary" id="copy-plan">Probar mi red anterior</button>':''}<button class="primary" id="start-round">${decisionClosed()?'Volver al resultado':state.seen[state.round]?'Volver al mapa':'Empezar misión'}</button></div>`);
+ const start=()=>{state.seen[state.round]=true;if(state.timerEnabled||ownPlan().some(Boolean))startAttempt();render();closeModal();};$('#start-round').addEventListener('click',start);$('#use-starter')?.addEventListener('click',restartMission);$('#copy-plan')?.addEventListener('click',()=>{state.plans[state.round]=[...state.plans[state.round-1]];start();});
 }
 function setRound(i){if(evaluating)return;settleClock();hintShown=null;state.round=i;dataBasis=state.surveys[i]?'survey':'forecast';view='player';layer='all';inspected=-1;zoom=1;lastChange=null;goalPops=[];render();showBrief();}
 function setLayer(value){layer=String(layer)===String(value)&&value!=='all'?'all':value;render();}
@@ -125,7 +135,7 @@ function toggleUnit(index){
 function applyAction(action,index){
  const result=assessReserveAction(context(),action,index);if(!result.allowed){toast(result.reason);return;}
  settleClock();startAttempt();coach().optimalReached=false;hintShown=null;history[state.round].push([...ownPlan()]);ownPlan()[index]=action==='erase'?null:'protect';inspected=index;$('#parcel-details').open=false;goalPops=result.completed;lastChange={cell:index,round:state.round,action};render();
- const now=evaluateReserve(ownPlan(),round());if(now.feasible&&(!evaluateReserve(bestPlans[state.round],round()).feasible||now.cost<evaluateReserve(bestPlans[state.round],round()).cost)){bestPlans[state.round]=[...ownPlan()];save();}
+ const now=evaluateReserve(ownPlan(),round());if(!round().challenge&&now.feasible&&(!evaluateReserve(bestPlans[state.round],round()).feasible||now.cost<evaluateReserve(bestPlans[state.round],round()).cost)){bestPlans[state.round]=[...ownPlan()];save();}
  toast(now.feasible&&result.completed.length?'¡Red conseguida! Comprueba si puedes gastar menos.':result.completed.length?`Meta alcanzada: ${result.completed.map(j=>SPECIES[j].name).join(' y ')}. Coste ${result.totalAfter}.`:`${result.benefits} · coste total ${result.totalAfter}`);
  clearTimeout(effectTimer);effectTimer=setTimeout(()=>{lastChange=null;goalPops=[];renderMap();renderTrackers();},2100);
 }
@@ -151,7 +161,7 @@ async function showSolution(){
  const i=state.round,r=round(),player=[...(state.surveys[i]?.plan??ownPlan())],e=evaluateReserve(player,r);if(!e.feasible){incomplete(e);return;}evaluating=true;lastChange=null;goalPops=[];renderTrackers();
  try{const ref=await optimize(i),optimal=evaluateReserve(ref.plan,r),comparison=reserveComparison(player,ref.plan,r),saving=e.cost-ref.cost;
   coach().revealed=true;
-  if(!evaluateReserve(bestPlans[i],r).feasible||e.cost<evaluateReserve(bestPlans[i],r).cost)bestPlans[i]=[...player];save();render();
+  if(!r.challenge&&(!evaluateReserve(bestPlans[i],r).feasible||e.cost<evaluateReserve(bestPlans[i],r).cost))bestPlans[i]=[...player];save();render();
   const isMILP=ref.method==='MILP',resultCopy=comparisonCopy(r,saving,isMILP);
   openModal(`MISIÓN ${i+1} · ${isMILP?'MILP: OPTIMALIDAD CERTIFICADA':'REFERENCIA EXACTA ALTERNATIVA'}`,`<div class="result-tag">${r.uncertainty?'✓ Con las estimaciones: ambos planes cumplen':'✓ Tu plan cumple las metas'}</div><h2 class="modal-title">${resultCopy.title}</h2><p class="modal-intro">${resultCopy.intro}</p><div class="result-costs"><div><span>Tu plan</span><strong>${e.cost}</strong></div><div><span>${r.uncertainty?'Óptimo previsto':'Óptimo'} ${isMILP?'MILP':'exacto'}</span><strong>${ref.cost}</strong></div><div><span>Ahorro</span><strong>${saving} <small>(${Math.round(100*saving/e.cost)}%)</small></strong></div></div><div class="comparison"><div class="comparison-card"><div class="comparison-head"><span>Tu red · ${e.count} reservas</span></div>${mini(player,r)}</div><div class="comparison-card optimal"><div class="comparison-head"><span>Cambio conjunto · ${optimal.count} reservas finales</span></div><div id="replay-map"></div><p id="replay-caption" aria-live="polite"></p></div></div><div class="difference-legend"><span class="kept">✓ Se mantiene</span><span class="removed">− Se retira</span><span class="added">+ Se incorpora</span></div><div class="exchange-balance"><span>Retirar ${comparison.removed.length}: <strong>−${comparison.removedCost}</strong></span><span>Incorporar ${comparison.added.length}: <strong>+${comparison.addedCost}</strong></span><span>Ahorro: <strong>${comparison.saving}</strong></span></div>${habitatTable(player,ref.plan,r)}${r.uncertainty&&state.surveys[i]?surveyResult(player,ref.plan,r,state.surveys[i].seed,isMILP):''}<p class="comparison-explanation">${r.uncertainty?'El ahorro compara redes factibles con las estimaciones. El cumplimiento con el censo revelado se evalúa por separado.':saving===0?'Igual coste no exige seleccionar exactamente las mismas unidades.':'Lo que mejora es la combinación completa de reservas. El objetivo exige alcanzar las metas; el hábitat por encima de ellas no tiene una recompensa adicional en este modelo.'}</p><div class="replay-controls"><button class="secondary" id="replay-play">Ver intercambio</button><input id="replay-range" type="range" min="0" aria-label="Paso del intercambio con el óptimo"></div><p class="replay-note">La animación descompone el cambio para explicarlo. Sus pasos intermedios pueden incumplir metas; los dos planes completos cumplen las metas${r.uncertainty?' previstas':''}.</p><div class="modal-callout">${r.lesson}</div><p class="solver-proof">${r.units.length} decisiones binarias · ${combinationCount(r)} subconjuntos posibles. ${isMILP?`GLPK certifica el mínimo; resolución en ${(ref.time/1000).toFixed(3)} s, excluida la carga del solver.`:'GLPK no está disponible. Referencia exacta mediante programación dinámica independiente.'} Mismos datos, costes y metas para el jugador y el optimizador.</p><div class="modal-actions"><button class="secondary" id="explore-difference">Ver cambios en el mapa</button><button class="secondary" id="retry">${r.uncertainty?'Ver mi red':'Mejorar mi plan'}</button>${r.uncertainty&&state.surveys[i]?'<button class="secondary" id="explore-survey">Ver censo en el mapa</button>':''}<button class="secondary" id="new-attempt">Repetir misión</button>${i<ROUNDS.length-1?'<button class="primary" id="next-round">Siguiente ronda</button>':'<button class="primary" id="finish-rounds">Volver al mapa</button>'}</div>`);
   attachReplay(player,ref,r,comparison);$('#retry').addEventListener('click',()=>{view='player';render();closeModal();});$('#explore-survey')?.addEventListener('click',()=>{view='player';dataBasis='survey';layer='all';render();closeModal();});$('#new-attempt')?.addEventListener('click',restartMission);$('#explore-difference').addEventListener('click',()=>{view='changes';dataBasis='forecast';render();closeModal();});$('#next-round')?.addEventListener('click',()=>{closeModal();setRound(i+1);});$('#finish-rounds')?.addEventListener('click',closeModal);
@@ -167,7 +177,7 @@ $('#map-shell').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))
 $('#map').addEventListener('pointerover',e=>{const zone=e.target.closest('[data-cell]');if(e.pointerType==='mouse'&&zone){inspected=Number(zone.dataset.cell);inspect();}});
 $('#map').addEventListener('focusin',e=>{const zone=e.target.closest('[data-cell]');if(zone){inspected=Number(zone.dataset.cell);inspect();}});
 for(const name of ['player','optimal','changes'])$('#view-'+name).addEventListener('click',()=>{if(name==='player'||coach().revealed){view=name;render();}});
-$('#undo').addEventListener('click',()=>{if(!evaluating&&!decisionClosed()&&history[state.round].length&&view==='player'){coach().optimalReached=false;hintShown=null;state.plans[state.round]=history[state.round].pop();goalPops=[];lastChange=null;render();}});$('#reset').addEventListener('click',()=>{if(!evaluating&&!decisionClosed()&&ownPlan().some(Boolean)&&view==='player'){coach().optimalReached=false;hintShown=null;history[state.round].push([...ownPlan()]);state.plans[state.round]=emptyPlan(round());inspected=-1;lastChange=null;render();toast('Red vacía. Puedes deshacer para recuperar tu selección.');}});
+$('#undo').addEventListener('click',()=>{if(!evaluating&&!decisionClosed()&&history[state.round].length&&view==='player'){coach().optimalReached=false;hintShown=null;state.plans[state.round]=history[state.round].pop();goalPops=[];lastChange=null;render();}});$('#reset').addEventListener('click',()=>{if(!evaluating&&!decisionClosed()&&ownPlan().some(Boolean)&&view==='player'){startAttempt();coach().optimalReached=false;hintShown=null;history[state.round].push([...ownPlan()]);state.plans[state.round]=emptyPlan(round());inspected=-1;lastChange=null;render();toast('Red vacía. Puedes deshacer para recuperar tu selección.');}});
 $('#show-data').addEventListener('change',e=>{showData=e.target.checked;renderMap();});$('#show-costs').addEventListener('change',e=>{showCosts=e.target.checked;renderMap();});$('#show-borders').addEventListener('change',e=>{showBorders=e.target.checked;renderMap();});
 for(const basis of ['forecast','survey'])$('#basis-'+basis).addEventListener('click',()=>{
  if(!decisionClosed())return;
@@ -177,21 +187,34 @@ for(const basis of ['forecast','survey'])$('#basis-'+basis).addEventListener('cl
 });
 function changeZoom(delta){zoom=Math.max(1,Math.min(2.2,Math.round((zoom+delta)*10)/10));renderMap();}$('#zoom-in').addEventListener('click',()=>changeZoom(.2));$('#zoom-out').addEventListener('click',()=>changeZoom(-.2));$('#zoom-fit').addEventListener('click',()=>{zoom=1;renderMap();});
 $('#map-viewport').addEventListener('pointerdown',e=>{dragged=false;if(e.pointerType==='mouse'&&e.button===0)dragStart={x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};});$('#map-viewport').addEventListener('pointermove',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;if(Math.abs(dx)+Math.abs(dy)>7){dragged=true;e.currentTarget.scrollLeft=dragStart.left-dx;e.currentTarget.scrollTop=dragStart.top-dy;}});window.addEventListener('pointerup',()=>{dragStart=null;});
+function attemptProgress() {
+ const c=coach(),r=round();
+ const fromStarter=Boolean(r.challenge&&!c.previousCheck);
+ const previous=fromStarter?{kind:'starter',cost:evaluateReserve(startingPlan(r),r).cost}:c.previousCheck;
+ return {...checkProgress(c.lastCheck,previous),fromStarter};
+}
+
 function coachMessage(){
  const c=coach(),x=c.lastCheck,compact=matchMedia('(max-width:760px)').matches;
  if(hintShown?.round===round().id&&hintShown.key===planKey(ownPlan()))return 'Pista: '+hintShown.message;
+ if(round().challenge&&!x){
+  if(planKey(ownPlan())===planKey(startingPlan(round())))return round().change;
+  return 'Reorganiza tu red para cumplir las cuatro metas por 20 créditos o menos.';
+ }
  if(!checkedCurrent())return x?(compact?'Red modificada · vuelve a comprobar.':'Red modificada · pulsa Comprobar para conocer la nueva distancia.'):evaluateReserve(ownPlan(),round()).feasible?(compact?'¡Metas cumplidas! Comprueba tu coste.':'¡Red conseguida! Comprobar te dice cuánto puedes mejorar sin enseñar la solución.'):(compact?'Cumple las metas al menor coste.':round().change);
  if(x.kind==='missing'){const message=checkReserve(ownPlan(),round()).message;return compact?message.replace('Aún faltan','Faltan').replace('. Completa las metas antes de comparar el coste.',''):message;}
- const p=checkProgress(x,c.previousCheck),change=p.saving===null?(c.previousCheck?'La red anterior estaba incompleta. ':'Primer intento válido. '):p.saving>0?`Has ahorrado ${p.saving} créditos frente a tu intento anterior (${p.previousCost} → ${p.currentCost}). `:p.saving<0?`Este intento cuesta ${-p.saving} créditos más que el anterior (${p.previousCost} → ${p.currentCost}). `:'Mismo coste que tu intento anterior. ';
+ const p=attemptProgress();
+ const basis=p.fromStarter?'la red inicial':'tu intento anterior';
+ const change=p.saving===null?(c.previousCheck?'La red anterior estaba incompleta. ':'Primer intento válido. '):p.saving>0?`Has ahorrado ${p.saving} créditos frente a ${basis} (${p.previousCost} → ${p.currentCost}). `:p.saving<0?`Este intento cuesta ${-p.saving} créditos más que ${basis} (${p.previousCost} → ${p.currentCost}). `:`Mismo coste que ${basis}. `;
  return change+(x.kind==='optimal'?`¡Mínimo ${x.method==='MILP'?'certificado por el MILP':'exacto'} alcanzado!`:`Te ${x.gap===1?'falta 1 crédito':`faltan ${x.gap} créditos`} para el mínimo${round().uncertainty?' previsto':''}.`);
 }
 function renderCheckProgress(){
- const c=coach(),x=c.lastCheck,p=checkProgress(x,c.previousCheck),hintActive=hintShown?.round===round().id&&hintShown.key===planKey(ownPlan());
+ const c=coach(),x=c.lastCheck,p=attemptProgress(),hintActive=hintShown?.round===round().id&&hintShown.key===planKey(ownPlan());
  const visible=checkedCurrent()&&x.kind!=='missing'&&!decisionClosed()&&view==='player'&&!hintActive;
  $('#check-progress').hidden=!visible;$('#scenario-status').hidden=visible;
  document.body.classList.toggle('has-check-progress',visible);
  if(!visible)return;
- const label=p.saving===null?'Coste comprobado':p.saving<0?'Sobrecoste este intento':'Ahorro este intento';
+ const label=p.saving===null?'Coste comprobado':p.saving<0?'Coste de más':p.fromStarter?'Ahorro desde el inicio':'Ahorro este intento';
  const value=p.saving===null?p.currentCost:Math.abs(p.saving),detail=p.saving===null?(c.previousCheck?'Anterior incompleto':'Primer intento válido'):`${p.previousCost} → ${p.currentCost} cr`;
  const certificate=x.method==='MILP'?'Mínimo certificado por el MILP':'Mínimo exacto alcanzado';
  $('#check-progress').innerHTML=`<div class="check-metric ${p.saving>0?'check-saved':p.saving<0?'check-spent':''}"><span>${label}</span><strong>${value} <small>cr</small></strong><small>${detail}</small></div><div class="check-metric ${p.gap===0?'check-saved':'check-gap'}"><span>Hasta el mínimo${round().uncertainty?' previsto':''}</span><strong>${p.gap} <small>cr</small></strong><small>${p.gap===0?certificate:'Manteniendo todas las metas'}</small></div>`;
@@ -203,9 +226,11 @@ function renderCoach(){
  $('#scenario-status').classList.toggle('coach-challenge',!closed&&valid&&c.lastCheck.kind==='improve');
  $('#coach-hint').hidden=closed||view!=='player'||(valid&&c.lastCheck.kind==='optimal');$('#coach-hint').disabled=evaluating||(valid&&c.lastCheck.kind==='optimal');
  $('#coach-reveal').hidden=viewingCensus()||(!valid&&!c.revealed);$('#coach-reveal').disabled=evaluating;
- $('#coach-next').hidden=state.round===ROUNDS.length-1||!valid;$('#coach-next').disabled=evaluating;
+ const canAdvance=round().challenge?missionComplete(state.round):valid;
+ $('#coach-next').hidden=state.round===ROUNDS.length-1||!canAdvance;$('#coach-next').disabled=evaluating;
  $('#coach-survey').hidden=!round().uncertainty||closed||!valid;$('#coach-survey').disabled=evaluating;
- $('#coach-restart').disabled=evaluating||(!ownPlan().some(Boolean)&&!c.checks&&!c.hints);
+ $('#coach-restart').textContent=round().challenge?'Volver a la red inicial':'Repetir misión desde cero';
+ $('#coach-restart').disabled=evaluating||(!round().challenge&&!ownPlan().some(Boolean)&&!c.checks&&!c.hints);
  $('#timer-enabled').checked=state.timerEnabled;$('#timer-display').hidden=!state.timerEnabled;
  $('#timer-display').textContent='⏱ '+formatTime(c.elapsedMs)+(c.bestMs!==null?' · mejor '+formatTime(c.bestMs):'');
  renderCheckProgress();
@@ -216,18 +241,22 @@ function settleClock(){
 }
 function restartMission(){
  settleClock();const best=coach().bestMs;state.coaches[state.round]=newCoach();coach().bestMs=best;
- state.plans[state.round]=emptyPlan(round());state.surveys[state.round]=null;history[state.round]=[];hintShown=null;lastChange=null;goalPops=[];view='player';dataBasis='forecast';inspected=-1;render();showBrief();
+ state.plans[state.round]=startingPlan(round());state.surveys[state.round]=null;history[state.round]=[];hintShown=null;lastChange=null;goalPops=[];view='player';dataBasis='forecast';inspected=-1;render();showBrief();
 }
 async function compare(){
  if(evaluating)return;if(decisionClosed()){showCensusResults();return;}
  settleClock();const i=state.round,r=round(),plan=[...ownPlan()],c=coach();startAttempt();hintShown=null;view='player';dataBasis='forecast';lastChange=null;goalPops=[];$('#modal-body').textContent='';
  if(checkedCurrent()){render();return;}
  if(!evaluateReserve(plan,r).feasible){recordCheck(c,checkReserve(plan,r));c.optimalReached=false;render();return;}
+ const challengeAlreadyComplete=r.challenge&&missionComplete(i);
  evaluating=true;render();
  try{
   const ref=await optimize(i);recordCheck(c,checkReserve(plan,r,ref));c.optimalReached=c.lastCheck.kind==='optimal';
   if(c.optimalReached&&c.timed&&state.timerEnabled&&!c.revealed&&!c.hints)c.bestMs=c.bestMs===null?c.elapsedMs:Math.min(c.bestMs,c.elapsedMs);
   if(!evaluateReserve(bestPlans[i],r).feasible||evaluateReserve(plan,r).cost<evaluateReserve(bestPlans[i],r).cost)bestPlans[i]=[...plan];
+  if(r.challenge&&!challengeAlreadyComplete&&missionComplete(i)){
+   toast(c.optimalReached?'¡Coste mínimo alcanzado!':`¡Reto cumplido! Te quedan ${c.lastCheck.gap} cr hasta el mínimo.`);
+  }
  }catch(error){console.error(error);toast('No se pudo completar la comprobación. Tu red sigue guardada.');}
  finally{evaluating=false;render();}
 }

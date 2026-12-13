@@ -1,10 +1,15 @@
-import {ROUNDS,evaluateReserve} from './reserve-model.js?v=presencia15';
-import {restoreCoach} from './reserve-coach.js?v=presencia15';
+import {ROUNDS,evaluateReserve,startingPlan} from './reserve-model.js?v=ahorro17';
+import {restoreCoach} from './reserve-coach.js?v=ahorro17';
 export const campaignStorageKey='mosaico-reserves-v4';
 const safePlan=(p,r)=>r.units.map((_,i)=>p?.[i]==='protect'?'protect':null);
 export function restoreCampaign(current){
  const byId=current?.version===4?current.missions:null;
- const plans=ROUNDS.map(r=>safePlan(byId?.[r.id]?.plan,r));
+ const plans=ROUNDS.map(round=>{
+  const saved=byId?.[round.id];
+  const plan=safePlan(saved?.plan,round);
+  const hasPlayed=saved?.coach?.started===true||saved?.coach?.checks>0||plan.some(Boolean);
+  return hasPlayed?plan:startingPlan(round);
+ });
  const bestPlans=ROUNDS.map(r=>safePlan(byId?.[r.id]?.best,r));
  const seen=ROUNDS.map(r=>byId?.[r.id]?.seen===true);
  const coaches=ROUNDS.map(r=>restoreCoach(byId?.[r.id]?.coach,r));

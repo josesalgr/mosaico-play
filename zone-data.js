@@ -1,4 +1,4 @@
-import {SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=presencia15';
+import {SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=ahorro17';
 import {icon} from './icons.js';
 import {zoneDataLayout} from './zone-data-layout.js?v=presencia15';
 

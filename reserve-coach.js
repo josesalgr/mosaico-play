@@ -1,4 +1,4 @@
-import {roundSpecies,evaluateReserve,reserveComparison,formatCoverage,SPECIES} from './reserve-model.js?v=presencia15';
+import {roundSpecies,evaluateReserve,reserveComparison,formatCoverage,SPECIES} from './reserve-model.js?v=ahorro17';
 export const planKey=p=>p.map(x=>x==='protect'?'1':'0').join('');
 export const newCoach=()=>({checks:0,hints:0,revealed:false,lastCheck:null,previousCheck:null,elapsedMs:0,started:false,timed:false,optimalReached:false,bestMs:null});
 function restoreCheck(x,r){
