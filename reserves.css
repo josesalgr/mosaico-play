@@ -62,6 +62,19 @@ dialog { max-width: 1080px; }
 .zone-readout svg { filter: drop-shadow(0 0 1.4px #fffdeeff); }
 .zone-readout .zone-cost { color: #70501c; }
 .zone-readout .zone-cost text { font-size: 23px; }
+.zone-readout .zone-cost.is-purchased svg circle { fill: #e5ba54; stroke: #775019; stroke-width: 2; }
+.zone-readout .zone-cost.is-purchased svg { filter: drop-shadow(0 1px 2px #60491a55); }
+.zone-readout .zone-cost.is-purchased text { fill: #684715; }
+.just-protect .zone-cost.is-purchased .purchase-coin { animation: purchase-stamp .35s ease; transform-box: fill-box; transform-origin: center; }
+.purchase-feedback { font-size: 25px; font-weight: 750; fill: #654923; paint-order: stroke; stroke: #fffdeb; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; animation: purchase-money .8s ease-out both; }
+.purchase-feedback.refund { fill: #28694b; }
+.map-click-hint { display: flex; align-items: center; gap: 9px; color: #486343; font-size: 13px; }
+.coin-example { display: inline-grid; place-items: center; width: 27px; height: 27px; flex-shrink: 0; border-radius: 50%; background: #e5ba54; border: 2px solid #977332; color: #654923; font-size: 19px; font-weight: 700; }
+#map.is-readonly .parcel-zone { cursor: help; }
+@keyframes purchase-stamp { 0% { transform: scale(1.7) rotate(-18deg); } 70% { transform: scale(.9); } 100% { transform: scale(1); } }
+@keyframes purchase-money { 0% { opacity: 0; transform: translateY(3px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-45px); } }
+@media(max-width:760px) { .map-click-hint { flex-basis: 100%; font-size: 12px; } }
+@media(prefers-reduced-motion:reduce) { .just-protect .zone-cost.is-purchased .purchase-coin { animation: none; } .purchase-feedback { display: none; } }
 .zone-readout .zone-species-value.is-zero { color: #778273; opacity: .8; }
 .zone-readout .zone-species-value.is-dimmed { opacity: .27; }
 .reserve-country .country-labels { opacity: .25; }

@@ -1,4 +1,4 @@
-import {ROUNDS,evaluateReserve} from './reserve-model.js?v=retos11';
+import {ROUNDS,evaluateReserve} from './reserve-model.js?v=compra12';
 export const campaignStorageKey='mosaico-reserves-v2';
 const safePlan=(p,r)=>r.units.map((_,i)=>p?.[i]==='protect'?'protect':null);
 export function restoreCampaign(current,legacy){
