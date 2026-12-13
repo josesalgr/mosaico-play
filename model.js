@@ -11,7 +11,7 @@ export const CELLS=[
   {id:'A3',name:'Laguna de los juncos',type:'wetland',cost:6,v:[0,3,0,1]},
   {id:'A4',name:'Marisma degradada',type:'degraded',cost:2,v:[0,1,0,0],restore:{cost:4,v:[0,4,0,2]}},
   {id:'B1',name:'Robledal antiguo',type:'forest',cost:9,v:[3,0,2,1]},
-  {id:'B2',name:'Pradera del sol',type:'meadow',cost:5,v:[1,0,3,0]},
+  {id:'B2',name:'Estepa del sol',type:'steppe',cost:5,v:[1,0,3,0]},
   {id:'B3',name:'Vega florida',type:'wetland',cost:7,v:[0,2,0,3]},
   {id:'B4',name:'Ribera degradada',type:'degraded',cost:3,v:[0,0,1,1],restore:{cost:5,v:[0,1,3,3]}},
   {id:'C1',name:'Bosque de las rocas',type:'forest',cost:5,v:[2,0,0,2]},

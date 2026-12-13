@@ -2,6 +2,12 @@
 
 Versión web del prototipo educativo de José Salgado-Rojas.
 
+[Jugar a Mosaico](https://josesalgr.github.io/mosaico-play/).
+
+## Explora el paisaje
+
+Un mapa continuo con río, bosque, estepa y mosaico agrario. Selecciona una especie para ver su distribución; pulsa una parcela para conocer su hábitat y elige una acción por separado. El reto de restauración permite explorar el hábitat potencial antes de intervenir.
+
 Protege parcelas, restaura hábitats y compara tu plan con un modelo de programación entera resuelto con GLPK en tu navegador.
 
 Los datos son ficticios. El juego incluye información sobre sus supuestos y reglas.
