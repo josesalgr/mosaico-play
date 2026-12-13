@@ -3,6 +3,22 @@ import {icon} from './icons.js';
 import {zoneDataLayout} from './zone-data-layout.js?v=presencia15';
 
 const coin='<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-1-2-6-1.6-6 1 0 2.8 6 1.8 6 4.5 0 2.6-5 3-6 1M12 5.5v13"/>';
+export function surveyPresenceMarkup(unit, round, layer) {
+ const species = roundSpecies(round).filter(j => unit.v[j] === 1);
+ const columns = species.length > 1 ? 2 : 1;
+ const {x, y, scale, width, height} = zoneDataLayout(unit.polygon, Math.max(species.length, 1), {
+  columns, showCosts: false, maxScale: 1.85, entryWidth: species.length ? 39 : 100, rowHeight: 34,
+ });
+ const markers = species.map((j, i) => {
+  const left = -width / 2 + (columns === 1 ? 10 : 0) + (i % columns) * 39;
+  const top = -height / 2 + Math.floor(i / columns) * 34;
+  const dimmed = layer !== 'all' && String(j) !== String(layer);
+  const glyph = icon(SPECIES[j].key).replace('<svg ', '<svg x="4" y="3" width="25" height="25" ');
+  return `<g class="survey-presence ${dimmed ? 'survey-presence-muted' : ''}" data-survey-species="${j}" transform="translate(${left} ${top})" style="color:${SPECIES[j].color}"><rect width="34" height="31" rx="8"/>${glyph}</g>`;
+ }).join('');
+ return `<g class="survey-presences" transform="translate(${x} ${y}) scale(${scale})" pointer-events="none" aria-hidden="true">${markers || '<text class="survey-no-presence" y="5" text-anchor="middle">Sin presencias</text>'}</g>`;
+}
+
 export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',purchased=false}={}){
  const species=roundSpecies(r),count=showData?species.length:0;
  const forecast=r.forecast?.[r.units.indexOf(unit)];

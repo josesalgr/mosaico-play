@@ -1,5 +1,5 @@
 import {COUNTRY,RIVER,SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=presencia15';
-import {zoneDataMarkup} from './zone-data.js?v=presencia15';
+import {zoneDataMarkup,surveyPresenceMarkup} from './zone-data.js?v=censo16';
 import {animalSprite,inside} from './wildlife.js?v=reservas8';
 export const polygonPath=p=>`M${p.map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join('L')}Z`;
 export function polygonCenter(p){let a=0,x=0,y=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],cross=p[i][0]*q[1]-q[0]*p[i][1];a+=cross;x+=(p[i][0]+q[0])*cross;y+=(p[i][1]+q[1])*cross;}return [x/(3*a),y/(3*a)];}
@@ -30,19 +30,25 @@ function landscape(prefix){return `<defs><clipPath id="${prefix}country"><path d
  <g class="country-labels" fill="#46664d" text-anchor="middle" font-size="17" font-weight="650" letter-spacing="3" opacity=".55" pointer-events="none"><text x="310" y="160">BOSQUES DEL NORTE</text><text x="930" y="185">ESTEPAS DEL ESTE</text><text x="420" y="680">LLANURA CENTRAL</text><text x="925" y="635">MARISMAS DEL SUR</text></g>
  <text x="65" y="54" font-size="28" fill="#37665d" letter-spacing="6" font-weight="750">ARALIA</text><text x="65" y="79" font-size="15" fill="#63837b" letter-spacing="2">PAÍS FICTICIO</text>
  <g transform="translate(1110 700)" fill="#64847b"><path d="M0-22 8 7 0 1-8 7Z"/><text y="-30" text-anchor="middle" font-size="16">N</text></g>`;}
-export function reserveWorld({round:r,plan,layer='all',selected=-1,showCosts=true,showData=false,borders=true,mini=false,referencePlan=null,lastChange=null}){
+export function reserveWorld({round:r,plan,layer='all',selected=-1,showCosts=true,showData=false,borders=true,mini=false,referencePlan=null,lastChange=null,focusSurvey=false}){
  const prefix=`aralia-${++instance}-`,background=landscape(prefix),species=roundSpecies(r),dense=r.units.length>24;
  const zones=r.units.map((u,i)=>{
   const [x,y]=polygonCenter(u.polygon),protectedUnit=plan[i]==='protect',diff=referencePlan?(protectedUnit?(referencePlan[i]?'kept':'added'):(referencePlan[i]?'removed':null)):null;
   const color=diff==='added'?'#267caa':diff==='removed'?'#b45c52':'#39734e',present=layer==='all'||u.v[Number(layer)]>0,chosen=selected===i;
-  const fill=diff==='removed'?`url(#${prefix}removed)`:protectedUnit?color:layer!=='all'&&present?SPECIES[Number(layer)].color:!present?'#e7e8d9':'transparent';
-  const opacity=diff==='removed'?1:protectedUnit?.25:layer!=='all'&&present?.2:!present?.7:0;
+  const fill=focusSurvey&&!protectedUnit?'#e6e8df':diff==='removed'?`url(#${prefix}removed)`:protectedUnit?color:layer!=='all'&&present?SPECIES[Number(layer)].color:!present?'#e7e8d9':'transparent';
+  const opacity=focusSurvey?(protectedUnit?.30:.58):diff==='removed'?1:protectedUnit?.25:layer!=='all'&&present?.2:!present?.7:0;
   const clip=`${prefix}unit-${i}`,visibleSpecies=species.filter(j=>u.v[j]>0&&(layer==='all'||String(j)===String(layer)));
-  const animals=mini||showData?'':animalPositions(u,visibleSpecies).map(p=>{const size=dense?38:48;return `<g class="fauna-position" data-animal-species="${p.species}" data-habitat="${u.v[p.species]}" transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})"><svg x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" viewBox="0 0 64 64" overflow="visible"><g class="fauna-creature creature-${p.species}" style="--creature-delay:-${(i+p.species)*1.7}s">${animalSprite(p.species)}</g></svg></g>`;}).join('');
-  const readout=mini?'':zoneDataMarkup(u,r,{showCosts,showData,layer,purchased:protectedUnit});
+  const animals=mini||showData||focusSurvey?'':animalPositions(u,visibleSpecies).map(p=>{const size=dense?38:48;return `<g class="fauna-position" data-animal-species="${p.species}" data-habitat="${u.v[p.species]}" transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})"><svg x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" viewBox="0 0 64 64" overflow="visible"><g class="fauna-creature creature-${p.species}" style="--creature-delay:-${(i+p.species)*1.7}s">${animalSprite(p.species)}</g></svg></g>`;}).join('');
+  const readout = focusSurvey
+   ? (protectedUnit ? surveyPresenceMarkup(u,r,layer) : '')
+   : (mini ? '' : zoneDataMarkup(u,r,{showCosts,showData,layer,purchased:protectedUnit}));
+  const censusNames = species.filter(j=>u.v[j]===1).map(j=>SPECIES[j].name).join(', ');
+  const details = focusSurvey
+   ? (protectedUnit ? 'Presencias: '+(censusNames||'ninguna') : 'Fuera de tu red')
+   : species.map(j=>`${SPECIES[j].name}: ${zoneValue(r,u.v[j])}`).join(', ');
   const money=!mini&&lastChange?.cell===i?`<text class="purchase-feedback ${lastChange.action==='erase'?'refund':''}" x="${x}" y="${y-40}" text-anchor="middle">${lastChange.action==='erase'?'+':'−'}${u.cost} cr</text>`:'';
   const label=mini&&(protectedUnit||diff)?`<text class="reserve-symbol" x="${x}" y="${y+9}" text-anchor="middle" font-size="30" font-weight="750" fill="${diff==='removed'?'#934b43':color}">${diff==='added'?'+':diff==='removed'?'−':'✓'}</text>`:'';
-  return `<g class="parcel-zone ${protectedUnit?'is-protect':''} ${chosen?'is-inspected':''} ${diff?'diff-'+diff:''} ${lastChange?.cell===i&&protectedUnit?'just-protect':''}" data-cell="${i}" data-diff="${diff||''}" role="button" tabindex="${mini?-1:0}" aria-pressed="${protectedUnit}" aria-label="Zona, ${protectedUnit?'seleccionada':'sin seleccionar'}, coste ${u.cost}. ${species.map(j=>`${SPECIES[j].name}: ${zoneValue(r,u.v[j])}`).join(', ')}"><title>Coste: ${u.cost} créditos · ${species.map(j=>`${SPECIES[j].name}: ${zoneValue(r,u.v[j])}`).join(' · ')}</title><defs><clipPath id="${clip}"><path d="${polygonPath(u.polygon)}"/></clipPath></defs><path class="parcel-hit" d="${polygonPath(u.polygon)}" fill="${fill}" fill-opacity="${opacity}" stroke="${chosen?'#fff':protectedUnit||diff?color:'#f9fae7'}" stroke-opacity="${chosen||protectedUnit||diff?1:borders?.8:0}" stroke-width="${mini?protectedUnit||diff?4:1:chosen?5:protectedUnit||diff?3:1.6}" stroke-dasharray="${diff==='removed'?'8 5':'none'}"/><g class="country-unit-content" clip-path="url(#${clip})" pointer-events="none" opacity="${present?1:.25}">${animals}${label}${readout}${money}</g></g>`;
+  return `<g class="parcel-zone ${protectedUnit?'is-protect':''} ${chosen?'is-inspected':''} ${diff?'diff-'+diff:''} ${lastChange?.cell===i&&protectedUnit?'just-protect':''}" data-cell="${i}" data-diff="${diff||''}" role="button" tabindex="${mini?-1:0}" aria-pressed="${protectedUnit}" aria-label="Zona, ${protectedUnit?'seleccionada':'sin seleccionar'}, coste ${u.cost}. ${details}"><title>Coste: ${u.cost} créditos · ${details}</title><defs><clipPath id="${clip}"><path d="${polygonPath(u.polygon)}"/></clipPath></defs><path class="parcel-hit" d="${polygonPath(u.polygon)}" fill="${fill}" fill-opacity="${opacity}" stroke="${chosen?'#fff':protectedUnit||diff?color:'#f9fae7'}" stroke-opacity="${chosen||protectedUnit||diff?1:borders?.8:0}" stroke-width="${mini?protectedUnit||diff?4:1:chosen?5:protectedUnit||diff?3:1.6}" stroke-dasharray="${diff==='removed'?'8 5':'none'}"/><g class="country-unit-content" clip-path="url(#${clip})" pointer-events="none" opacity="${present?1:.25}">${animals}${label}${readout}${money}</g></g>`;
  }).join('');
- return `<svg class="world-map reserve-country ${mini?'mini-country':''}" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Aralia, país ficticio con ${r.units.length} unidades candidatas a reserva">${background}<g class="map-parcels">${zones}</g></svg>`;
+ return `<svg class="world-map reserve-country ${mini?'mini-country':''} ${focusSurvey?'survey-country':''}" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Aralia, país ficticio con ${r.units.length} unidades candidatas a reserva">${background}<g class="map-parcels">${zones}</g></svg>`;
 }
