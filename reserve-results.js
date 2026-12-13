@@ -1,8 +1,8 @@
-import {SPECIES,roundSpecies,evaluateReserve,revealSurvey} from './reserve-model.js?v=compra12';
+import {SPECIES,roundSpecies,evaluateReserve,revealSurvey} from './reserve-model.js?v=retos13';
 import {icon} from './icons.js';
 export function comparisonCopy(r,saving,isMILP){
  const method=isMILP?'El MILP':'La referencia exacta';
- return {title:saving===0?(r.uncertainty?'Has encontrado el coste óptimo previsto.':'Has encontrado un plan óptimo.'):`${method} ahorra ${saving} ${saving===1?'crédito':'créditos'}${r.uncertainty?' con las estimaciones':''}.`,intro:r.uncertainty?'Las dos redes se eligieron con las mismas estimaciones. Ahora se revela un censo compartido y se comprueba el cumplimiento real de las metas.':saving===0?'Tu coste coincide con el mínimo certificado. Puede haber varias combinaciones óptimas.':'Tu solución es factible. El optimizador encuentra otra combinación que cumple las mismas metas a menor coste.'};
+ return {title:saving===0?(r.uncertainty?'Has encontrado el coste óptimo previsto.':'Has encontrado un plan óptimo.'):`${method} ahorra ${saving} ${saving===1?'crédito':'créditos'}${r.uncertainty?' con las estimaciones':''}.`,intro:r.uncertainty?'Las dos redes usan las mismas estimaciones. El cumplimiento con el censo se evalúa por separado.':saving===0?'Tu coste coincide con el mínimo certificado. Puede haber varias combinaciones óptimas.':'Tu solución es factible. El optimizador encuentra otra combinación que cumple las mismas metas a menor coste.'};
 }
 export function targetChips(r){return `<div class="brief-targets">${roundSpecies(r).map(j=>`<span style="color:${SPECIES[j].color}">${icon(SPECIES[j].key)} ${SPECIES[j].name} <b>≥ ${r.targets[j]}</b></span>`).join('')}</div>`;}
 export function habitatTable(player,optimal,r,{actual=false,method='MILP'}={}){

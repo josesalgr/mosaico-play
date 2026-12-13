@@ -7,12 +7,12 @@
   <title>Mosaico · Reservas de Aralia</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./reserve-app.js?v=compra12"></script>
+  <script type="module" src="./reserve-app.js?v=retos13"></script>
 <link rel="stylesheet" href="./wildlife.css?v=vida3">
 <link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
 <link rel="stylesheet" href="./game-screen.css?v=pantalla6">
 <link rel="stylesheet" href="./campaign.css?v=misiones7">
-<link rel="stylesheet" href="./reserves.css?v=compra12">
+<link rel="stylesheet" href="./reserves.css?v=retos13">
 </head>
 <body>
   <header class="topbar">
@@ -26,7 +26,7 @@
     <section class="mission-bar" id="mission-bar" aria-label="Coste y objetivos del reto">
       <div class="mission-cost"><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><span id="round-scale">Ronda 1 · 6 unidades</span></div>
       <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span id="goals-target">4 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div></div>
-      <div class="mission-compare"><button class="primary" id="compare" disabled>Comparar con MILP</button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p></div>
+      <div class="mission-compare"><button class="primary" id="compare" disabled>Comprobar</button><p class="compare-hint" id="compare-hint" aria-live="polite">Consigue una red y comprueba cuánto puedes mejorar.</p></div>
     </section>
     <div class="game-layout">
       <section class="landscape" aria-labelledby="map-title">
@@ -37,12 +37,13 @@
             <div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div>
             <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false" aria-label="Ver solución óptima MILP">MILP</button><button id="view-changes" aria-pressed="false">Cambios</button></div>
             <details class="map-settings"><summary>Ajustes</summary><div class="settings-popover">
-        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Aportes en el mapa</label><label><input id="show-costs" type="checkbox"> Coste en el mapa</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label></div>
+        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Aportes en el mapa</label><label><input id="show-costs" type="checkbox"> Coste en el mapa</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label><input id="timer-enabled" type="checkbox"> Cronómetro personal (opcional)</label></div>
+              <button id="coach-restart" class="settings-restart">Repetir misión desde cero</button><p class="timer-note">Cuenta tiempo activo desde Empezar o tu primera acción. La mejor marca requiere comenzar con cronómetro y sin ayudas. Se pausa en diálogos y al cambiar de pestaña. No hay límite de tiempo ni de comprobaciones.</p>
               <p id="layer-description" class="layer-description" aria-live="polite"></p>
               <div class="map-legend"><span><i class="legend-dot protected"></i>Reserva seleccionada</span></div>
             </div></details>
           </div>
-          <div class="scenario-strip"><span id="scenario-status"></span><div id="basis-switch" class="basis-switch" role="group" aria-label="Datos del mapa" hidden><button id="basis-forecast" aria-pressed="true">Previsión</button><button id="basis-survey" aria-pressed="false">Censo revelado</button></div></div>
+          <div class="scenario-strip"><span id="scenario-status" role="status" aria-live="polite"></span><span id="timer-display" hidden></span><div id="coach-actions" class="coach-actions"><button id="coach-hint">Pedir pista</button><button id="coach-reveal" hidden>Ver solución</button><button id="coach-next" hidden>Siguiente misión</button><button id="coach-survey" hidden>Cerrar plan y revelar censo</button></div><div id="basis-switch" class="basis-switch" role="group" aria-label="Datos del mapa" hidden><button id="basis-forecast" aria-pressed="true">Previsión</button><button id="basis-survey" aria-pressed="false">Censo revelado</button></div></div>
           <div class="difference-key difference-legend" id="difference-key" hidden><span class="kept">✓ Se mantiene</span><span class="removed">− Se retira</span><span class="added">+ Se incorpora</span></div>
         </div>
         <div class="map-shell" id="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo de Aralia. Pulsa una zona para comprarla y vuelve a pulsarla para retirarla. Usa el zoom para explorar."><div class="world-canvas" id="map"></div></div></div>

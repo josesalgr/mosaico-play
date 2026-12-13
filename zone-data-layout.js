@@ -14,12 +14,12 @@ function centroid(p){
  let area=0,x=0,y=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],d=a[0]*b[1]-b[0]*a[1];area+=d;x+=(a[0]+b[0])*d;y+=(a[1]+b[1])*d;}
  return [x/(3*area),y/(3*area)];
 }
-export function zoneDataLayout(polygon,speciesCount,{showCosts=true,maxScale=1.5,padding=6,columns=null}={}){
+export function zoneDataLayout(polygon,speciesCount,{showCosts=true,maxScale=1.5,padding=6,columns=null,entryWidth=50,rowHeight=25}={}){
  if(!columns){
-  const candidates=(speciesCount>2?[2,1,4]:speciesCount?[2,1]:[1]).map(c=>zoneDataLayout(polygon,speciesCount,{showCosts,maxScale,padding,columns:c}));
+  const candidates=(speciesCount>2?[2,1,4]:speciesCount?[2,1]:[1]).map(c=>zoneDataLayout(polygon,speciesCount,{showCosts,maxScale,padding,columns:c,entryWidth,rowHeight}));
   return candidates.reduce((best,c)=>c.scale>best.scale+1e-6?c:best);
  }
- const width=columns===1?60:columns*50,height=(showCosts?24:0)+Math.ceil(speciesCount/columns)*25,center=centroid(polygon);
+ const width=columns===1?Math.max(60,entryWidth):columns*entryWidth,height=(showCosts?24:0)+Math.ceil(speciesCount/columns)*rowHeight,center=centroid(polygon);
  if(!speciesCount)center[1]-=60; // In the optional fauna view, put cost above inhabitants.
  const edges=polygon.map((a,i)=>{const b=polygon[(i+1)%polygon.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),nx=-dy/length,ny=dx/length;return [nx,ny,-(Math.abs(nx)*width/2+Math.abs(ny)*height/2),nx*a[0]+ny*a[1]+padding];});
  const constraints=[...edges,[0,0,-1,-maxScale],[0,0,1,0]];

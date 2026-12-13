@@ -16,22 +16,24 @@ function generateUnits(n,seed){const rng=random(seed+900),points=spreadPoints(n,
 });}
 const introPoints=[[300,205],[565,180],[885,235],[330,505],[645,475],[900,565]],introPolygons=partition(introPoints);
 const intro=[[8,[5,0,0,0]],[7,[2,3,0,0]],[6,[0,4,0,0]],[5,[3,0,0,0]],[6,[2,2,0,0]],[4,[0,2,0,0]]].map(([cost,v],i)=>({id:`Z0${i+1}`,name:`Unidad 0${i+1}`,cost,v,center:introPoints[i],polygon:introPolygons[i]}));
-const mainland=generateUnits(18,73);
-const newPrices=mainland.map(u=>({...u,cost:Math.max(2,u.cost+(u.v[1]>=3?7:u.v[0]>=3?-2:0))}));
-const estimates=newPrices.map(u=>u.v.map(v=>v?[Math.max(0,v-1),v+1]:[0,0]));
+const puzzlePoints=[[290,200],[550,180],[880,230],[275,470],[560,430],[870,470],[510,650],[820,650]],puzzlePolygons=partition(puzzlePoints);
+const puzzleData=[[5,[5,0,0,0]],[4,[2,2,0,0]],[5,[0,0,5,0]],[4,[4,0,1,0]],[5,[1,4,1,0]],[4,[0,2,3,0]],[4,[2,1,2,0]],[3,[0,3,1,0]]];
+const mainland=puzzleData.map(([cost,v],i)=>({id:`Z${i+1}`,name:'Zona',cost,v,center:puzzlePoints[i],polygon:puzzlePolygons[i]}));
+const newPrices=mainland.map(u=>({...u,cost:u.cost+(u.v[1]>=3?4:u.v[0]>=3?-1:0)}));
+const estimates=newPrices.map((u,i)=>u.v.map(v=>{const radius=Math.min(v,[0,1,2][i%3]);return [v-radius,v+radius];}));
 export const ROUNDS=[
- {id:'aralia-6',name:'Primeras reservas',short:'Inicio',units:intro,targets:[4,4,0,0],news:'Protege suficiente hábitat para el búho y la rana al menor coste.',change:'6 zonas · 2 especies · datos conocidos',lesson:'Dos reservas que se complementan pueden cumplir las metas con menos coste que dos especialistas caros.'},
- {id:'aralia-18',name:'La combinación importa',short:'Combinar',units:mainland,targets:[6,6,6,6],news:'Ahora hay cuatro especies. Busca zonas que se complementen y evita pagar por hábitat que ya cubres.',change:'18 zonas · 4 especies · datos conocidos',lesson:'La mejor unidad aislada puede aportar hábitat que otra reserva ya cubre. Evalúa el conjunto de especies y costes.'},
- {id:'aralia-prices',name:'Cambian los precios',short:'Costes',units:newPrices,targets:[6,6,6,6],previousCosts:mainland.map(u=>u.cost),news:'Las zonas con al menos 3 unidades para la rana cuestan 7 créditos más. Entre las demás, las que aportan al menos 3 al búho cuestan 2 menos. El hábitat y las metas se mantienen.',change:'Mismas 18 zonas · solo cambian los costes',lesson:'Una red que era óptima puede dejar de serlo cuando cambian los precios. El MILP reorganiza el conjunto con los nuevos costes.'},
- {id:'aralia-targets',name:'Metas más exigentes',short:'Metas',units:newPrices,targets:[8,8,6,9],news:'Se necesitan 8 unidades para el búho y la rana, 6 para la mariposa y 9 para la orquídea. Los terrenos, los aportes y los precios son los de la misión anterior.',change:'Mismas 18 zonas y costes · nuevas metas',lesson:'Reorganizar la red completa puede costar menos que limitarse a añadir reservas al plan anterior.'},
- {id:'aralia-uncertainty',name:'¿Cuánto sabemos del hábitat?',short:'Incertidumbre',units:newPrices,targets:[8,8,6,9],uncertainty:{bounds:estimates},news:'Los aportes son estimaciones. Cada aporte positivo puede variar una unidad hacia arriba o abajo; un cero indica ausencia conocida. Consulta los rangos al tocar una zona. Decide antes de revelar el censo.',change:'≈ Estimaciones · rangos en «Ver aportes»',lesson:'El MILP encuentra el menor coste con las estimaciones. Un censo distinto puede hacer que cualquiera de las dos redes incumpla metas: optimizar no elimina la incertidumbre.'}
+ {id:'aralia-6',name:'Primeras reservas',short:'Inicio',units:intro,targets:[4,4,0,0],news:'Consigue 4 unidades de hábitat para el búho y la rana. Después intenta gastar menos sin perder las metas.',change:'Primer logro: consigue una red · después mejora su coste',lesson:'Dos reservas que se complementan pueden cumplir las metas con menos coste que dos especialistas caros.'},
+ {id:'aralia-combine-8',name:'El falso chollo',short:'Combinar',units:mainland,targets:[4,4,4,0],news:'Tres especies, ocho zonas. Una compra barata puede salir cara si obliga a comprar otras para completar la red.',change:'8 zonas · búho, rana y mariposa · busca complementariedad',lesson:'El precio de una zona se entiende dentro de la combinación completa: lo barato por separado puede formar una red cara.'},
+ {id:'aralia-prices-8',name:'La red de ayer',short:'Costes',units:newPrices,targets:[4,4,4,0],previousCosts:mainland.map(u=>u.cost),news:'La misma tierra tiene nuevos precios: las zonas que aportan al menos 3 a la rana suben 4 créditos. Entre las demás, las que aportan al menos 3 al búho bajan 1. Prueba tu red anterior y reorganízala.',change:'Mismas 8 zonas y metas · nuevos precios',lesson:'Una red que antes era óptima puede dejar de serlo al cambiar los precios.'},
+ {id:'aralia-targets-8',name:'Un poco más de hábitat',short:'Metas',units:newPrices,targets:[6,5,5,0],news:'Ahora hacen falta 6 unidades para el búho y 5 para la rana y la mariposa. Conservamos el mapa y los precios. ¿Te basta con añadir una reserva o conviene reorganizar?',change:'Mismo mapa y precios · metas 6, 5 y 5',lesson:'El MILP comprueba intercambios completos; reorganizar puede ser mejor que añadir compras al plan anterior.'},
+ {id:'aralia-uncertainty-8',name:'Lo que revela el censo',short:'Censo',units:newPrices,targets:[6,5,5,0],uncertainty:{bounds:estimates},news:'Los aportes son estimaciones. Algunas zonas se conocen bien y otras tienen rangos más amplios, visibles en el mapa. Comprobar compara las estimaciones sin cerrar tu plan. Cuando decidas, cierra la red y revela el censo.',change:'Estimación [mín–máx] · comprueba antes de cerrar tu decisión',lesson:'El mínimo está certificado para las estimaciones. El censo es el mismo para las dos redes; un resultado favorable aislado puede deberse al azar.'}
 ];
 // One reproducible census shared by both plans, drawn only after the decision.
 export function revealSurvey(r,seed){
  if(!r.uncertainty)throw Error('Esta misión no tiene incertidumbre');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Semilla de censo inválida');
  const rng=random(seed);
- return {...r,uncertainty:null,revealed:true,units:r.units.map((u,i)=>({...u,v:r.uncertainty.bounds[i].map(([lo,hi])=>lo+Math.floor(rng()*(hi-lo+1)))}))};
+ return {...r,uncertainty:null,revealed:true,forecast:r.units.map(u=>u.v),surveyBounds:r.uncertainty.bounds,units:r.units.map((u,i)=>({...u,v:r.uncertainty.bounds[i].map(([lo,hi])=>lo+Math.floor(rng()*(hi-lo+1)))}))};
 }
 export const roundSpecies=r=>r.targets.flatMap((t,j)=>t>0?[j]:[]);
 export const emptyPlan=r=>r.units.map(()=>null);

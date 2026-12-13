@@ -1,11 +1,13 @@
-import {ROUNDS,evaluateReserve} from './reserve-model.js?v=compra12';
-export const campaignStorageKey='mosaico-reserves-v2';
+import {ROUNDS,evaluateReserve} from './reserve-model.js?v=retos13';
+import {restoreCoach} from './reserve-coach.js?v=retos13';
+export const campaignStorageKey='mosaico-reserves-v3';
 const safePlan=(p,r)=>r.units.map((_,i)=>p?.[i]==='protect'?'protect':null);
 export function restoreCampaign(current,legacy){
- const byId=current?.version===2?current.missions:null;
- const plans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.plan??(i<2?legacy?.plans?.[i]:null),r));
- const bestPlans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.best??(i<2?legacy?.bestPlans?.[i]:null),r));
- const seen=ROUNDS.map((r,i)=>byId?.[r.id]?.seen===true||(!byId&&i<2&&legacy?.seen?.[i]===true));
+ const byId=[2,3].includes(current?.version)?current.missions:null;
+ const plans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.plan??(i===0?legacy?.plans?.[i]:null),r));
+ const bestPlans=ROUNDS.map((r,i)=>safePlan(byId?.[r.id]?.best??(i===0?legacy?.bestPlans?.[i]:null),r));
+ const seen=ROUNDS.map((r,i)=>byId?.[r.id]?.seen===true||(!byId&&i===0&&legacy?.seen?.[i]===true));
+ const coaches=ROUNDS.map(r=>restoreCoach(byId?.[r.id]?.coach,r));
  const surveys=ROUNDS.map((r,i)=>{
   const s=byId?.[r.id]?.survey;
   if(!r.uncertainty||!s||!Number.isInteger(s.seed)||s.seed<0||s.seed>0xffffffff||!Array.isArray(s.plan)||s.plan.length!==r.units.length)return null;
@@ -17,8 +19,8 @@ export function restoreCampaign(current,legacy){
   plans[i]=[...plan];return {seed:s.seed,plan,reference};
  });
  const index=ROUNDS.findIndex(r=>r.id===current?.roundId);
- return {round:index>=0?index:Number.isInteger(legacy?.round)?Math.min(Math.max(legacy.round,0),1):0,plans,bestPlans,seen,surveys};
+ return {round:index>=0?index:0,plans,bestPlans,seen,surveys,coaches,timerEnabled:current?.timerEnabled===true};
 }
 export function serializeCampaign(state,bestPlans){
- return {version:2,roundId:ROUNDS[state.round].id,missions:Object.fromEntries(ROUNDS.map((r,i)=>[r.id,{plan:state.plans[i],best:bestPlans[i],seen:state.seen[i],survey:state.surveys[i]}]))};
+ return {version:3,timerEnabled:state.timerEnabled===true,roundId:ROUNDS[state.round].id,missions:Object.fromEntries(ROUNDS.map((r,i)=>[r.id,{plan:state.plans[i],best:bestPlans[i],seen:state.seen[i],survey:state.surveys[i],coach:state.coaches[i]}]))};
 }

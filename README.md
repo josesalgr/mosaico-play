@@ -1,16 +1,16 @@
 # Mosaico · Reservas de Aralia
 
-[Jugar](https://josesalgr.github.io/mosaico-play/?v=compra12).
+[Jugar](https://josesalgr.github.io/mosaico-play/?v=retos13).
 
-Juego educativo de José Salgado-Rojas sobre selección de reservas: cumplir metas de hábitat al menor coste y comparar tu red con un MILP que usa los mismos datos, costes y metas.
+Juego educativo de José Salgado-Rojas sobre selección de reservas: cumplir metas de hábitat al menor coste y medir tu distancia a un MILP con los mismos datos, costes y metas.
 
-Cinco misiones: tutorial de 6 zonas; combinación de reservas en 18; nuevos costes; metas más exigentes; incertidumbre de hábitat. Las cuatro últimas comparten exactamente el mismo mapa de 18 zonas. Se ha sustituido la ronda de 42 zonas. Puedes probar tu red anterior al comenzar los nuevos retos.
+Pulsa una zona para comprarla; vuelve a pulsarla para retirarla. Comprobar dice qué metas faltan o cuántos créditos puedes ahorrar, sin enseñar la red óptima. Puedes seguir probando, pedir pistas parciales o revelar voluntariamente la comparación completa. El cronómetro personal es opcional, sin cuenta atrás ni límite de intentos.
 
-Coste y aportes se dibujan dentro de cada polígono, sin tarjetas opacas ni identificadores visibles. Pulsa una zona para comprarla y vuelve a pulsarla para retirarla. La moneda dorada confirma la compra; el coste y las metas permanecen visibles. También puedes usar Tab y Enter o Espacio, y Deshacer. La comparación explica qué reservas se mantienen, se retiran e incorporan y cuánto se ahorra. Se reconoce cuando el jugador encuentra el óptimo.
+Cinco misiones: tutorial de 6 zonas; complementariedad en 8; nuevos precios; metas más exigentes; incertidumbre de hábitat. Las cuatro últimas comparten exactamente el mismo mapa de 8 zonas. Costes y aportes se integran en los polígonos, sin tarjetas opacas ni identificadores visibles.
 
-En la última misión, los aportes son estimaciones con intervalos consultables en Ver aportes. Tras confirmar, se conservan ambos planes y se revela un mismo censo para evaluarlos. El resultado distingue el mínimo previsto del cumplimiento con el censo, y permite alternar ambos datos en el mapa. Recargar mantiene el censo y las dos redes; Repetir misión inicia otro intento. El MILP optimiza con las estimaciones y no garantiza cumplir las metas bajo todos los escenarios.
+En la última misión los rangos aparecen en el mapa. Cerrar plan y revelar censo congela ambas redes y las evalúa con el mismo censo, manteniendo oculta la red de referencia hasta que decidas verla. El mapa muestra previsión → censo y cambios con signo. El MILP optimiza con las estimaciones y no garantiza cumplir las metas bajo todos los escenarios.
 
-El progreso se guarda localmente. Se recuperan las dos partidas anteriores compatibles; la antigua red de 42 zonas no se asigna a un reto nuevo. Datos y geografía ficticios: las cantidades representan hábitat acreditado, no individuos ni garantía de persistencia poblacional. El modelo y sus supuestos se explican dentro del juego.
+El progreso, las comprobaciones, las ayudas y el censo se guardan localmente. De versiones anteriores se recupera el tutorial compatible; las redes antiguas no se asignan a los nuevos retos. Datos y geografía ficticios: las cantidades representan hábitat acreditado, no individuos ni garantía de persistencia poblacional. El modelo y sus supuestos se explican dentro del juego.
 
 ## Atribuciones
 
