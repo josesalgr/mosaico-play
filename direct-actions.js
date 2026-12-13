@@ -1,4 +1,4 @@
-import {assessDrop} from './drop-rules.js';
+import {assessDrop} from './drop-rules.js?v=misiones7';
 
 export function createDirectActions({dock,map,viewport,status,getContext,onApply,onMessage,icon}){
  const tokens=Array.from(dock.querySelectorAll('[data-map-action]'));
@@ -15,11 +15,11 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
  function cancel(message){
   const capture=active;active=null;armed=null;if(panFrame!==null)cancelAnimationFrame(panFrame);panFrame=null;clearFloating();clearHighlight();tokenState();document.body.classList.remove('dragging-action');
   if(capture?.button.hasPointerCapture?.(capture.pointerId))capture.button.releasePointerCapture(capture.pointerId);
-  announce(message||'Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.');
+  announce(message||getContext().instruction||'Arrastra una ficha al mapa. También puedes pulsar la ficha y después una zona.');
  }
  function arm(action){
   cancel();const button=tokens.find(b=>b.dataset.mapAction===action);
-  if(!button||button.disabled){onMessage(action==='restore'?'La restauración se desbloquea en el reto 2.':'Vuelve a «Tu plan» para intervenir.');return;}
+  if(!button||button.disabled){onMessage(action==='restore'?'La restauración se desbloquea en la misión 3.':'Vuelve a «Tu plan» para intervenir.');return;}
   armed=action;highlight(action);tokenState();announce(`${labels[action]} seleccionado. Pulsa una parcela o cancela con Escape.`);
  }
  function apply(action,index){const result=assessDrop(getContext(),action,index);if(result.allowed)onApply(action,index);else onMessage(result.reason);return result.allowed;}
@@ -36,7 +36,7 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
   if(!result.allowed)return result.reason;
   const delta=result.delta>0?`+${result.delta}`:String(result.delta);
   const replace=result.replaces&&action!=='erase'?` · sustituye ${result.replaces==='restore'?'restauración':'protección'}`:'';
-  return `${labels[action]} ${result.cell.id} · ${result.cost} créditos${replace}. Tu plan: ${result.totalBefore} → ${result.totalAfter} (${delta}).`;
+  return `${labels[action]} ${result.cell.id} · ${result.cost} créditos${replace}. ${result.benefits?result.benefits+'. ':''}${result.remaining!==undefined?'Quedarían '+result.remaining+' créditos.':'Tu plan: '+result.totalBefore+' → '+result.totalAfter+' ('+delta+').'}`;
  }
  function updatePointer(x,y){
   if(!active?.moved)return;
@@ -100,11 +100,11 @@ export function createDirectActions({dock,map,viewport,status,getContext,onApply
  }
  function handleMapKey(e){if(!armed||!['Enter',' '].includes(e.key))return false;e.preventDefault();return handleMapClick(e);}
  function refresh(){
-  const context=getContext(),signature=`${context.level}:${context.view}`;
+  const context=getContext(),signature=`${context.mission?.id??context.level}:${context.view}`;
   if(previousContext&&signature!==previousContext)cancel();previousContext=signature;
-  for(const button of tokens){const action=button.dataset.mapAction;button.disabled=context.view!=='player'||(action==='restore'&&context.level===0);button.title=button.disabled?(action==='restore'&&context.level===0?'Se desbloquea en el reto 2':'Vuelve a «Tu plan» para intervenir'):'Arrastra al mapa, o pulsa y elige una zona';button.querySelector('small').textContent=action==='restore'&&context.level===0?'Se desbloquea en el reto 2':action==='erase'?'Quita una intervención':'Arrastra a una zona';}
+  for(const button of tokens){const action=button.dataset.mapAction;button.disabled=context.view!=='player'||(action==='restore'&&context.level===0);button.title=button.disabled?(action==='restore'&&context.level===0?'Desde la misión 3':'Vuelve a «Tu plan» para intervenir'):'Arrastra al mapa, o pulsa y elige una zona';button.querySelector('small').textContent=action==='restore'&&context.level===0?'Desde la misión 3':action==='erase'?'Quita una intervención':'Arrastra a una zona';}
   if(active?.moved){highlight(active.action);updatePointer(active.x,active.y);}else if(armed)highlight(armed);
-  tokenState();
+  tokenState();if(!armed&&!active&&context.instruction)announce(context.instruction);
  }
  refresh();return {refresh,arm,cancel,handleMapClick,handleMapKey};
 }

@@ -7,23 +7,25 @@
   <title>Mosaico · El reto de conservar</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./map-app.js?v=pantalla6"></script>
+  <script type="module" src="./campaign-app.js?v=misiones7"></script>
 <link rel="stylesheet" href="./wildlife.css?v=vida3">
 <link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
 <link rel="stylesheet" href="./game-screen.css?v=pantalla6">
+<link rel="stylesheet" href="./campaign.css?v=misiones7">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO</a>
     <div class="current-challenge"><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description" class="sr-only"></p></div>
-    <div class="challenge-switch" aria-label="Elegir reto"><button id="level-0" aria-pressed="true">Proteger</button><button id="level-1" aria-pressed="false">Restaurar</button></div>
-    <button class="quiet" id="help" aria-label="Cómo jugar"><span class="help-label">Cómo jugar</span><span class="question">?</span></button>
+    <nav class="challenge-switch" id="mission-nav" aria-label="Misiones del valle"></nav>
+    <button class="quiet" id="brief">Encargo</button>
+    <button class="quiet" id="help" aria-label="Cómo jugar"><span class="question">?</span></button>
   </header>
   <main>
     <section class="mission-bar" id="mission-bar" aria-label="Coste y objetivos del reto">
-      <div class="mission-cost"><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><div class="cost-detail"><span id="parcel-count">0 parcelas</span><span class="best" id="best" hidden></span></div></div>
-      <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span>6 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div></div>
-      <div class="mission-compare"><button class="primary" id="compare" disabled>Comparar con el óptimo <span id="compare-icon"></span></button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p></div>
+      <div class="mission-cost"><span id="cost-label">Presupuesto disponible</span><strong id="cost">16 <small>créditos</small></strong><span id="spent">Gastados 0 / 16</span><span class="budget-meter"><i id="budget-fill"></i></span></div>
+      <div class="mission-goals"><div class="mission-heading"><h2>Metas de hábitat</h2><span id="goals-target">3 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div><div id="river-objective" hidden></div></div>
+      <div class="mission-compare"><button class="primary" id="compare" disabled>Evaluar plan</button><p class="compare-hint" id="compare-hint" aria-live="polite">Alcanza las cuatro metas para comparar.</p></div>
     </section>
     <div class="game-layout">
       <section class="landscape" aria-labelledby="map-title">

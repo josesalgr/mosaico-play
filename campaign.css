@@ -1,0 +1,70 @@
+.topbar { gap: 12px; }
+.challenge-switch { gap: 2px; }
+.challenge-switch button { display: flex; align-items: center; gap: 5px; padding: 5px 8px; }
+.challenge-switch button:disabled { opacity: .42; }
+.challenge-switch .mission-number { display: inline-grid; place-items: center; margin: 0; width: 18px; height: 18px; font-size: 11px; border-radius: 50%; background: #dce8cf; color: #355a35; }
+.challenge-switch .mission-name { display: inline; margin: 0; font-size: 12px; color: inherit; }
+.mission-bar { grid-template-columns: 170px minmax(0, 1fr) 175px; }
+.mission-cost > span#spent { font-size: 12px; margin-top: 2px; }
+.budget-meter { display: block; height: 4px; background: #e6ecde; border-radius: 4px; margin-top: 5px; overflow: hidden; max-width: 150px; }
+.budget-meter i { display: block; height: 100%; background: #548557; transition: width .3s ease; }
+.low-funds .budget-meter i { background: #b68236; }
+.low-funds > strong { color: #98662c; }
+.mission-cost > strong { font-variant-numeric: tabular-nums; }
+.mission-goals { max-width: 1050px; }
+.mission-bar .species-row.goal-met { background: var(--species-bg); }
+.mission-bar .species-row.goal-pop { animation: goal-celebration .6s ease; }
+#river-objective { font-size: 12px; color: #956b22; margin-top: 4px; }
+#river-objective.is-complete { color: #267c70; font-weight: 650; }
+.mission-ready { box-shadow: 0 0 0 3px #8fbf592b; animation: ready-pulse 2s ease-in-out infinite; }
+.world-map .inactive-parcel { cursor: default; }
+.inactive-parcel .parcel-hit { stroke-opacity: 0!important; }
+.inactive-parcel:hover .parcel-hit { stroke-width: 0; }
+.world-map .is-protect .fauna-creature, .world-map .is-restore .fauna-creature { filter: drop-shadow(0 0 5px #f4ffc8); }
+.world-map .drop-over .wildlife { filter: drop-shadow(0 0 8px #faffb8); }
+.action-drop-preview { max-width: calc(100vw - 24px); }
+.brief-illustration { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #e8f0db; color: #456f3c; }
+.brief-illustration svg { width: 42px; height: 42px; }
+.brief-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+.brief-facts span { background: #f0f5e7; border-radius: 10px; padding: 15px; font-size: 14px; text-align: center; color: #557548; }
+.brief-facts strong { display: block; font-size: 28px; color: #274c37; }
+.brief-instruction { font-size: 16px; line-height: 1.7; color: #617859; }
+.mission-medal { display: flex; gap: 12px; align-items: center; font-size: 16px; color: #536f3c; font-weight: 650; }
+.mission-medal > span { font-size: 29px; letter-spacing: 3px; color: #b9862e; }
+.comparison-card .world-map { border-radius: 8px; margin-top: 12px; border: 1px solid #d3ddc8; }
+.comparison-card .mini-world .river-network { display: none; }
+.replay-controls { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.replay-controls .secondary { min-width: 150px; }
+.replay-controls input { flex: 1; min-width: 0; accent-color: #476d3c; }
+.replay-note { font-size: 12px; line-height: 1.6; color: #728468; }
+#replay-caption { min-height: 38px; }
+.missing-goals { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+.missing-goals > span { display: flex; align-items: center; gap: 9px; background: #f2f5e9; padding: 12px 15px; border-radius: 9px; font-size: 16px; }
+.missing-goals svg { width: 26px; height: 26px; }
+@keyframes goal-celebration { 45% { transform: scale(1.05); box-shadow: 0 0 0 4px #a5ce7440; } }
+@keyframes ready-pulse { 50% { box-shadow: 0 0 0 5px #8fbf5945; } }
+@media (max-width: 1050px) {
+ .current-challenge { display: none; }
+ .topbar { justify-content: space-between; }
+ .mission-bar { grid-template-columns: 150px minmax(0, 1fr) 150px; }
+ .challenge-switch .mission-name { font-size: 11px; }
+}
+@media (max-width: 760px) {
+ .mission-bar { grid-template-columns: 135px minmax(0, 1fr); }
+ .mission-compare { width: min(100%, 190px); }
+ .challenge-switch .mission-name { display: none; }
+ .challenge-switch button { padding: 5px 7px; }
+ .topbar { gap: 5px; }
+ .brand { font-size: 15px; gap: 6px; }
+ #brief { font-size: 12px; }
+ .brief-facts { gap: 7px; }
+ .brief-facts span { padding: 11px 6px; font-size: 12px; }
+ .brief-facts strong { font-size: 25px; }
+ .replay-controls { gap: 10px; }
+ .replay-controls .secondary { min-width: 115px; padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .mission-ready, .goal-pop { animation: none!important; } }
+
+@media (max-width:450px){.topbar{gap:4px}.brand{font-size:14px}.brand-mark{display:none}.challenge-switch button{padding:5px 4px}.challenge-switch .mission-number{width:17px;height:17px}}
+
+.challenge-switch .mission-complete .mission-number{background:#3f7546;color:white}

@@ -1,6 +1,8 @@
+import {assessMissionAction} from './missions.js';
 import {CELLS,options,evaluate} from './model.js';
 
-export function assessDrop({plan,level,view='player'},action,index){
+export function assessDrop({plan,level,view='player',mission},action,index){
+ if(mission)return assessMissionAction({plan,mission,view},action,index);
  if(view!=='player')return {allowed:false,reason:'Vuelve a «Tu plan» para intervenir.'};
  if(!['protect','restore','erase'].includes(action))return {allowed:false,reason:'Elige una acción.'};
  if(!Number.isInteger(index)||index<0||index>=CELLS.length)return {allowed:false,reason:'Suéltala sobre una parcela del mapa.'};
