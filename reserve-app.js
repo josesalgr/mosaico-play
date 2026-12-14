@@ -1,6 +1,7 @@
+import {animateFauna} from './roaming.js?v=rutas20';
 import {portrait,gold,tool} from './field-icons.js?v=vida19';
 import {SPECIES,ROUNDS,roundSpecies,emptyPlan,startingPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=atlas18';
-import {reserveWorld} from './reserve-world.js?v=vida19';
+import {reserveWorld} from './reserve-world.js?v=rutas20';
 import {icon} from './icons.js';
 import {newCoach,planKey,checkReserve,recordCheck,checkProgress,reserveHint,advanceClock,formatTime} from './reserve-coach.js?v=atlas18';
 import {campaignStorageKey,restoreCampaign,serializeCampaign} from './campaign-state.js?v=atlas18';
@@ -25,6 +26,7 @@ function syncMotion(){
  document.querySelectorAll('#map .reserve-burst,#map .purchase-feedback').forEach(el=>el.remove());
  document.querySelectorAll('#map .just-protect,.goal-pop').forEach(el=>el.classList.remove('just-protect','goal-pop'));
  document.body.classList.toggle('still-map',!motion.checked);
+ animateFauna($('#map'),motion.checked);
 }
 function updateMotion(){
  motion.disabled=reduced.matches;
@@ -76,6 +78,7 @@ function renderMap(){
  $('#map').innerHTML=reserveWorld({round:displayRound(),plan:visiblePlan(),layer,selected:inspected,showCosts,illustrated:!$('#numeric').checked,showData:$('#numeric').checked||showData,borders:showBorders,referencePlan:view==='changes'?ownPlan():null,lastChange:lastChange?.round===state.round?lastChange:null,focusSurvey:viewingCensus()});
  // The map is rebuilt on edits. Keep idle animations on the same timeline.
  $('#map').style.setProperty('--elapsed',`-${performance.now()}ms`);
+ animateFauna($('#map'),motion.checked);
  lastChange=null;
  if(hintShown?.round===round().id&&hintShown.key===planKey(ownPlan()))for(const i of hintShown.focus)$('#map').querySelector(`[data-cell="${i}"]`)?.classList.add('hint-focus');
  if(restoreFocus!==null)$('#map').querySelector(`[data-cell="${restoreFocus}"]`)?.focus({preventScroll:true});

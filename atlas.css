@@ -371,12 +371,9 @@ dialog:has(.brief-art) .eyebrow{background:#113f36;color:white;border-radius:10p
  animation-name:owl-look;animation-duration:6.4s;transform-origin:50% 80%
 }
 :is(.habitat-marker,.survey-presence) .animal-eye{animation-name:blink;animation-duration:4.7s}
-:is(.habitat-marker,.survey-presence) .portrait-1>g{
- animation-name:frog-hop;animation-duration:5.6s;transform-origin:center bottom
-}
+.traveller,.footprint,.flight-wings{transform-origin:0 0}
 :is(.habitat-marker,.survey-presence) .portrait-1 .animal-eye{animation-duration:6.8s}
-:is(.habitat-marker,.survey-presence) .portrait-2>g{animation-name:butterfly-drift;animation-duration:3.85s}
-:is(.habitat-marker,.survey-presence) .butterfly-wings{animation-name:flutter;animation-duration:3.2s}
+:is(.habitat-marker,.survey-presence) .butterfly-wings{animation-name:flutter;animation-duration:1.55s}
 :is(.habitat-marker,.survey-presence) .portrait-3>g{
  animation-name:orchid-sway;animation-duration:5s;transform-origin:50% 90%
 }
@@ -389,20 +386,6 @@ dialog:has(.brief-art) .eyebrow{background:#113f36;color:white;border-radius:10p
  17%,24%{transform:rotate(-13deg)}
  28%,40%{transform:rotate(8deg)}
  80%,84%{transform:translateY(-2px) rotate(5deg)}
-}
-@keyframes frog-hop{
- 0%,48%,68%,100%{transform:none}
- 26%{transform:scale(1.02,.96)}
- 51%{transform:scale(1.1,.8)}
- 53%{transform:translateY(-5px) scale(.94,1.08);animation-timing-function:ease-out}
- 56%{transform:translateY(-10px) rotate(-4deg);animation-timing-function:ease-in}
- 60%{transform:scale(1.11,.82)}
- 63%{transform:scale(.97,1.04)}
-}
-@keyframes butterfly-drift{
- 0%,100%{transform:translate(-1px,0) rotate(-6deg)}
- 34%{transform:translate(2px,-6px) rotate(7deg)}
- 64%{transform:translate(-2px,-3px) rotate(-3deg)}
 }
 @keyframes flutter{
  0%,13%,25%,38%,73%,88%,100%{transform:scaleX(1)}

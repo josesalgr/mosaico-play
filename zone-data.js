@@ -1,21 +1,13 @@
+import {ranges} from './roaming.js?v=rutas20';
 import {portrait,gold,crest} from './field-icons.js?v=vida19';
 import {SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=atlas18';
 import {zoneDataLayout} from './zone-data-layout.js?v=presencia15';
 
 export function surveyPresenceMarkup(unit, round, layer) {
  const species = roundSpecies(round).filter(j => unit.v[j] === 1);
- const columns = species.length > 1 ? 2 : 1;
- const {x, y, scale, width, height} = zoneDataLayout(unit.polygon, Math.max(species.length, 1), {
-  columns, showCosts: true, maxScale: 2.04, entryWidth: species.length ? 39 : 100, rowHeight: 34,
- });
- const markers = species.map((j, i) => {
-  const left = -width / 2 + (columns === 1 ? 10 : 0) + (i % columns) * 39;
-  const top = -height / 2 + 24 + Math.floor(i / columns) * 34;
-  const dimmed = layer !== 'all' && String(j) !== String(layer);
-  const glyph = portrait(j, 'x="0" y="-2" width="34" height="34"');
-  return `<g class="survey-presence ${dimmed ? 'survey-presence-muted' : ''}" data-survey-species="${j}" transform="translate(${left} ${top})" style="color:${SPECIES[j].color}">${glyph}</g>`;
- }).join('');
- return `<g class="survey-presences" transform="translate(${x} ${y}) scale(${scale})" pointer-events="none" aria-hidden="true">${crest(0,12-height/2,24)}${markers || '<text class="survey-no-presence" y="17" text-anchor="middle">Sin presencias</text>'}</g>`;
+ if(species.length)return fieldMarkers(unit,round,{showCosts:false,layer,purchased:true,survey:true});
+ const {x,y,scale}=zoneDataLayout(unit.polygon,1,{columns:1,showCosts:true,maxScale:2,entryWidth:110,rowHeight:34});
+ return `<g class="survey-presences" transform="translate(${x} ${y}) scale(${scale})" pointer-events="none" aria-hidden="true">${crest(0,-17,24)}<text class="survey-no-presence" y="17" text-anchor="middle">Sin presencias</text></g>`;
 }
 
 export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',purchased=false}={}){
@@ -40,7 +32,7 @@ export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',
 
 // On the illustrated map each portrait is one presence. Zero values have no
 // marker. The optional numeric view above shows all coefficients explicitly.
-export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',purchased=false}={}){
+export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',purchased=false,survey=false}={}){
  const present=roundSpecies(r).filter(j=>unit.v[j]>0);
  if(!present.length)return showCosts?zoneDataMarkup(unit,r,{showData:false,purchased}):'';
  const forecasts=r.uncertainty&&showData;
@@ -54,21 +46,30 @@ export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',pu
   showCosts:false,columns,entryWidth:Math.max(entryWidth,106/columns),
   rowHeight:rowHeight+badgeSpace/rows,maxScale:r.units.length===6?1.86:1.32,padding:10,
  });
- const {x,y,height,scale}=layout;
- const token=showCosts?`<g class="price-tag ${purchased?'bought':''}" data-zone-cost="${unit.cost}" transform="translate(${purchased?-12:0} ${-height/2+22})">
+ const {x,y,scale}=layout;
+ const {badgeY,tracks}=ranges(unit.polygon,layout,present,forecasts,showCosts);
+ const token=showCosts?`<g class="price-tag ${purchased?'bought':''}" data-zone-cost="${unit.cost}" transform="translate(${purchased?-12:0} ${badgeY})">
   <path d="M-21-17H21a17 17 0 0 1 0 34H-21a17 17 0 0 1 0-34Z"/>
   <svg class="purchase-coin" x="-35" y="-15" width="30" height="30" viewBox="0 0 32 32">${gold}</svg>
   <text x="${purchased?7:10}" y="10" text-anchor="middle">${unit.cost}</text>
   ${purchased?crest(42,0,46):''}
- </g>`:(purchased?crest(0,-height/2+16,34):'');
- const markers=present.map((j,i)=>{
-  const left=(i%columns-(columns-1)/2)*entryWidth;
-  const top=-height/2+badgeSpace+Math.floor(i/columns)*rowHeight;
+ </g>`:(purchased?crest(0,badgeY,34):'');
+ const owlWings='<g class="flight-wings" opacity="0" fill="#aa5a33" stroke="#512f2a" stroke-width="1.7" stroke-linejoin="round"><path d="M-9 5Q-11-8-26-10Q-26-4-22-2L-25-3Q-24 4-20 5L-22 6Q-18 10-9 9Z"/><path d="M9 5Q11-8 26-10Q26-4 22-2L25-3Q24 4 20 5L22 6Q18 10 9 9Z"/></g>';
+ const frogFeet='<path d="M-5 8Q-21-1-16 12L-20 17L-15 16L-13 19L-5 13 M5 8Q21-1 16 12L20 17L15 16L13 19L5 13" fill="#8ad848" stroke="#1b5137" stroke-width="1.6" stroke-linejoin="round"/>';
+ const markers=tracks.map(route=>{
+  const {j,home:[cx,cy],size}=route;
   const faded=layer!=='all'&&String(j)!==String(layer);
-  return `<g class="habitat-marker" data-species="${j}" data-value="${unit.v[j]}" transform="translate(${left} ${top})" opacity="${faded?.2:1}">
-   ${portrait(j,'width="46" height="46" x="-23" y="0"')}
-   ${forecasts?`<text class="chance" text-anchor="middle" y="61">${zoneValue(r,unit.v[j])}</text>`:''}
+  const marker=survey?`class="survey-presence" data-survey-species="${j}"`:`class="habitat-marker" data-species="${j}" data-value="${unit.v[j]}"`;
+  const moving=route.loop.length>0;
+  const travel=moving?`data-flight='${JSON.stringify(route,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v)}'`:'';
+  const shadow=j===1? `<g class="footprint" transform="translate(${cx} ${cy+16})" opacity=".26"><ellipse rx="15" ry="3.5" fill="#143925"/></g>`:'';
+  return `<g ${marker} opacity="${faded?.2:1}">
+   <g ${travel}>${shadow}<g class="traveller" transform="translate(${cx} ${cy})">
+    ${j===0?owlWings:j===1?frogFeet:''}
+    ${portrait(j,`width="${size}" height="${size}" x="${-size/2}" y="${-size/2}"`)}
+   </g></g>
+   ${forecasts?`<text class="chance" text-anchor="middle" x="${cx}" y="${cy+38}">${zoneValue(r,unit.v[j])}</text>`:''}
   </g>`;
  }).join('');
- return `<g class="field-markers" transform="translate(${x} ${y}) scale(${scale})" aria-hidden="true">${token}${markers}</g>`;
+ return `<g class="${survey?'survey-presences':'field-markers'}" transform="translate(${x} ${y}) scale(${scale})" aria-hidden="true">${token}${markers}</g>`;
 }
