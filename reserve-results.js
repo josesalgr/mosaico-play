@@ -1,10 +1,10 @@
-import {SPECIES,roundSpecies,evaluateReserve,revealSurvey,formatCoverage} from './reserve-model.js?v=ahorro17';
-import {icon} from './icons.js';
+import {portrait} from './field-icons.js';
+import {SPECIES,roundSpecies,evaluateReserve,revealSurvey,formatCoverage} from './reserve-model.js?v=atlas18';
 export function comparisonCopy(r,saving,isMILP){
  const method=isMILP?'El MILP':'La referencia exacta';
  return {title:saving===0?(r.uncertainty?'Has encontrado el coste óptimo previsto.':'Has encontrado un plan óptimo.'):`${method} ahorra ${saving} ${saving===1?'crédito':'créditos'}${r.uncertainty?' con las estimaciones':''}.`,intro:r.uncertainty?'Las dos redes usan las mismas estimaciones. El cumplimiento con el censo se evalúa por separado.':saving===0?'Tu coste coincide con el mínimo certificado. Puede haber varias combinaciones óptimas.':'Tu solución es factible. El optimizador encuentra otra combinación que cumple las mismas metas a menor coste.'};
 }
-export function targetChips(r){return `<div class="brief-targets">${roundSpecies(r).map(j=>`<span style="color:${SPECIES[j].color}">${icon(SPECIES[j].key)} ${SPECIES[j].name} <b>≥ ${formatCoverage(r,r.targets[j])}</b></span>`).join('')}</div>`;}
+export function targetChips(r){return `<div class="brief-targets">${roundSpecies(r).map(j=>`<span style="color:${SPECIES[j].color}">${portrait(j)} ${SPECIES[j].name} <b>≥ ${formatCoverage(r,r.targets[j])}</b></span>`).join('')}</div>`;}
 export function surveyProgress(plan, forecastRound, censusRound) {
  const forecast = evaluateReserve(plan, forecastRound);
  const observed = evaluateReserve(plan, censusRound);

@@ -5,53 +5,52 @@
   <meta name="theme-color" content="#183f35">
   <meta name="description" content="Selecciona reservas en Aralia, un país ficticio, y compara tu solución con un MILP con los mismos datos, costes y metas.">
   <title>Mosaico · Reservas de Aralia</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./landscape.css?v=vida3">
-  <script type="module" src="./reserve-app.js?v=ahorro17"></script>
-<link rel="stylesheet" href="./wildlife.css?v=vida3">
-<link rel="stylesheet" href="./direct-actions.css?v=arrastra4">
-<link rel="stylesheet" href="./game-screen.css?v=pantalla6">
-<link rel="stylesheet" href="./campaign.css?v=misiones7">
-<link rel="stylesheet" href="./reserves.css?v=ahorro17">
+  <link rel="icon" href="./favicon.svg?v=atlas18" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./reserves.css?v=atlas18">
+  <link rel="stylesheet" href="./atlas.css?v=atlas18">
+  <script type="module" src="./reserve-app.js?v=atlas18"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>MOSAICO</a>
-    <div class="current-challenge"><h1 id="level-title">Un lugar para cada especie</h1><p id="level-description" class="sr-only"></p></div>
+    <a class="brand" href="./" aria-label="Mosaico, inicio"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>Mosaico</a>
     <nav class="challenge-switch" id="mission-nav" aria-label="Rondas de selección de reservas"></nav>
-    <button class="quiet" id="brief">Misión</button>
+    <div class="header-tools"><button class="quiet" id="brief"><i data-tool="book"></i><span>Misión</span></button>
     <button class="quiet" id="help" aria-label="Cómo jugar"><span class="question">?</span></button>
+  <details class="map-settings"><summary aria-label="Ajustes" title="Ajustes" data-tool="settings"></summary><div class="settings-popover">
+        <div class="map-display-options"><label><input id="numeric" type="checkbox"> Ver todos los valores, incluidos los ceros</label><label><input id="show-data" type="checkbox"> Porcentajes en la previsión</label><label><input id="show-costs" type="checkbox"> Coste en el mapa</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label><input id="timer-enabled" type="checkbox"> Cronómetro personal (opcional)</label></div>
+              <button id="coach-restart" class="settings-restart">Repetir misión desde cero</button><p class="timer-note">Cuenta tiempo activo desde Empezar o tu primera acción. La mejor marca requiere comenzar con cronómetro y sin ayudas. Se pausa en diálogos y al cambiar de pestaña. No hay límite de tiempo ni de comprobaciones.</p>
+              <p id="layer-description" class="layer-description" aria-live="polite"></p>
+              <div class="map-legend"><span><i class="legend-dot protected"></i>Reserva seleccionada</span></div>
+            </div></details></div>
   </header>
   <main>
+    <div class="sail" aria-hidden="true"></div>
     <section class="mission-bar" id="mission-bar" aria-label="Coste y objetivos del reto">
-      <div class="mission-cost"><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><span id="round-scale">Ronda 1 · 6 unidades</span></div>
+      <div class="mission-cover"><div class="cover-label" id="mission-id"></div><h1 id="level-title"></h1></div>
+      <p id="level-description"></p>
+      <div class="mission-cost"><svg class="total-coin" viewBox="0 0 32 32" aria-hidden="true"></svg><span id="cost-label">Coste de tu plan</span><strong id="cost">0 <small>créditos</small></strong><span id="round-scale">Ronda 1 · 6 unidades</span></div>
       <div class="mission-goals"><div class="mission-heading"><h2>Metas por especie</h2><span id="goals-target">1 por especie</span><strong id="met-count">0 / 4</strong></div><div id="species-trackers"></div></div>
-      <div class="mission-compare"><button class="primary" id="compare" disabled>Comprobar</button><p class="compare-hint" id="compare-hint" aria-live="polite">Consigue una red y comprueba cuánto puedes mejorar.</p></div>
+      <div class="mission-compare"><button class="primary" id="compare" disabled>Comprobar</button><p class="sr-only" id="compare-hint" aria-live="polite">Consigue una red y comprueba cuánto puedes mejorar.</p></div>
     </section>
     <div class="game-layout">
       <section class="landscape" aria-labelledby="map-title">
         <h2 class="sr-only" id="map-title">Explora el Valle del Río Claro</h2>
         <div class="board-toolbar">
-        <div class="map-click-hint"><span class="coin-example" aria-hidden="true">$</span><span id="click-hint">Pulsa para comprar · pulsa de nuevo para retirar</span></div>
-          <div class="board-tools">
+        <div class="board-tools">
             <div id="species-layers" class="species-layers" role="group" aria-label="Distribución de especies"></div>
             <div class="views" id="views" hidden><button id="view-player" aria-pressed="true">Tu plan</button><button id="view-optimal" aria-pressed="false" aria-label="Ver solución óptima MILP">MILP</button><button id="view-changes" aria-pressed="false">Cambios</button></div>
-            <details class="map-settings"><summary>Ajustes</summary><div class="settings-popover">
-        <div class="map-display-options"><label><input id="show-data" type="checkbox"> Aportes en el mapa</label><label><input id="show-costs" type="checkbox"> Coste en el mapa</label><label><input id="show-borders" type="checkbox" checked> Límites de parcelas</label><label><input id="timer-enabled" type="checkbox"> Cronómetro personal (opcional)</label></div>
-              <button id="coach-restart" class="settings-restart">Repetir misión desde cero</button><p class="timer-note">Cuenta tiempo activo desde Empezar o tu primera acción. La mejor marca requiere comenzar con cronómetro y sin ayudas. Se pausa en diálogos y al cambiar de pestaña. No hay límite de tiempo ni de comprobaciones.</p>
-              <p id="layer-description" class="layer-description" aria-live="polite"></p>
-              <div class="map-legend"><span><i class="legend-dot protected"></i>Reserva seleccionada</span></div>
-            </div></details>
           </div>
-          <div class="scenario-strip"><div id="check-progress" class="check-progress" role="status" aria-live="polite" aria-label="Progreso del último intento comprobado" hidden></div><span id="scenario-status" role="status" aria-live="polite"></span><span id="timer-display" hidden></span><div id="coach-actions" class="coach-actions"><button id="coach-hint">Pedir pista</button><button id="coach-reveal" hidden>Ver solución</button><button id="coach-next" hidden>Siguiente misión</button><button id="coach-survey" hidden>Cerrar plan y revelar censo</button></div><div id="basis-switch" class="basis-switch" role="group" aria-label="Datos del mapa" hidden><button id="basis-forecast" aria-pressed="true">Previsión</button><button id="basis-survey" aria-pressed="false">Censo revelado</button></div></div>
+          <div class="scenario-strip"><div id="check-progress" class="check-progress" role="status" aria-live="polite" aria-label="Progreso del último intento comprobado" hidden></div><span id="scenario-status" role="status" aria-live="polite"></span><span id="timer-display" hidden></span><div id="coach-actions" class="coach-actions"><button id="coach-hint"><i data-tool="tip"></i>Pedir pista</button><button id="coach-reveal" hidden>Ver solución</button><button id="coach-next" hidden>Siguiente misión</button><button id="coach-survey" hidden>Cerrar plan y revelar censo</button></div><div id="basis-switch" class="basis-switch" role="group" aria-label="Datos del mapa" hidden><button id="basis-forecast" aria-pressed="true">Previsión</button><button id="basis-survey" aria-pressed="false">Censo revelado</button></div></div>
           <div class="difference-key difference-legend" id="difference-key" hidden><span class="kept">✓ Se mantiene</span><span class="removed">− Se retira</span><span class="added">+ Se incorpora</span></div>
         </div>
+        <div class="compass-rose" aria-hidden="true"><svg viewBox="-50 -62 100 112"><text x="0" y="-45" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">N</text><g stroke="currentColor" fill="none"><circle r="31"/><circle r="27" stroke-width="4" stroke-dasharray="1 9.602"/></g><path d="M0-41 7-7 41 0 7 7 0 41 -7 7 -41 0 -7-7Z" stroke="currentColor" fill="#ffffec"/><path d="M0 0V-41L7-7ZM0 0H41L7 7ZM0 0V41L-7 7ZM0 0H-41L-7-7Z" fill="currentColor"/><circle r="4" fill="currentColor"/></svg></div>
         <div class="map-shell" id="map-shell"><div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Mapa completo de Aralia. Pulsa una zona para comprarla y vuelve a pulsarla para retirarla. Usa el zoom para explorar."><div class="world-canvas" id="map"></div></div></div>
-        <div class="board-footer">
-          <div class="action-dock-status" id="drag-status" role="status" aria-live="polite">Pulsa una zona para comprarla. Vuelve a pulsarla para retirarla.</div>
-          <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong id="inspector-title"></strong><span class="parcel-info-label">Ver aportes</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
-          <div class="board-edit"><button class="text-button" id="undo">Deshacer</button><button class="text-button" id="reset">Limpiar</button></div>
-          <div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Ver el mapa completo">Ver todo</button><button id="zoom-in" aria-label="Acercar mapa">+</button></div>
+        <div class="board-footer"><div class="map-click-hint"><i data-tool="mouse"></i><span id="click-hint">Pulsa para comprar · pulsa de nuevo para retirar</span></div>
+          <div class="sr-only" id="drag-status" role="status" aria-live="polite">Pulsa una zona para comprarla. Vuelve a pulsarla para retirarla.</div>
+          <details class="parcel-details" id="parcel-details" hidden><summary><span id="inspect-id"></span><strong class="sr-only" id="inspector-title"></strong><span class="parcel-info-label">Ver aportes</span></summary><div class="parcel-popover"><div id="inspect-content"></div><button class="close-parcel" id="close-parcel" aria-label="Cerrar información de parcela">×</button></div></details>
+          <div class="board-edit"><button class="text-button" id="undo" aria-label="Deshacer"><i data-tool="undo"></i><span>Deshacer</span></button><button class="text-button" id="reset" aria-label="Limpiar"><i data-tool="reset"></i><span>Limpiar</span></button></div>
+          <div class="zoom-controls" role="group" aria-label="Zoom del mapa"><button id="zoom-out" aria-label="Alejar mapa">−</button><button id="zoom-fit" aria-label="Ver el mapa completo" title="Ver todo" data-tool="fit"></button><button id="zoom-in" aria-label="Acercar mapa">+</button></div>
         </div>
         <div class="sr-only"><span id="explore-icon"></span><p id="map-guidance"></p></div>
       </section>
