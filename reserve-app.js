@@ -1,7 +1,7 @@
 import {animateFauna} from './roaming.js?v=rutas20';
-import {portrait,gold,tool} from './field-icons.js?v=vida19';
+import {portrait,gold,tool} from './field-icons.js?v=alegria21';
 import {SPECIES,ROUNDS,roundSpecies,emptyPlan,startingPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=atlas18';
-import {reserveWorld} from './reserve-world.js?v=rutas20';
+import {reserveWorld} from './reserve-world.js?v=alegria21';
 import {icon} from './icons.js';
 import {newCoach,planKey,checkReserve,recordCheck,checkProgress,reserveHint,advanceClock,formatTime} from './reserve-coach.js?v=atlas18';
 import {campaignStorageKey,restoreCampaign,serializeCampaign} from './campaign-state.js?v=atlas18';
@@ -20,8 +20,12 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape')for(const panel of document.querySelectorAll('details[open]'))panel.open=false;
 });
 function stored(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+// Short-lived visual feedback only. Never persisted with a plan or census.
+const celebrations=new Map();
 const motion=$('#map-motion'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function syncMotion(){
+ celebrations.clear();
+ document.querySelectorAll('#map [data-reaction]').forEach(el=>el.removeAttribute('data-reaction'));
  // Re-enabling ambient motion should never replay the last purchase.
  document.querySelectorAll('#map .reserve-burst,#map .purchase-feedback').forEach(el=>el.remove());
  document.querySelectorAll('#map .just-protect,.goal-pop').forEach(el=>el.classList.remove('just-protect','goal-pop'));
@@ -75,7 +79,18 @@ function context(){return {plan:ownPlan(),round:round(),mission:round(),level:0,
 function fitMapSize(){const viewport=$('#map-viewport'),r=viewport.getBoundingClientRect();$('#map').style.width=`${Math.max(1,Math.floor(Math.min(r.width,r.height*1105/774)*zoom))}px`;viewport.classList.toggle('is-zoomed',zoom>1);if(zoom===1){viewport.scrollLeft=0;viewport.scrollTop=0;}}
 function renderMap(){
  const focused=document.activeElement?.closest?.('[data-cell]'),restoreFocus=focused&&$('#map').contains(focused)?focused.dataset.cell:null;
- $('#map').innerHTML=reserveWorld({round:displayRound(),plan:visiblePlan(),layer,selected:inspected,showCosts,illustrated:!$('#numeric').checked,showData:$('#numeric').checked||showData,borders:showBorders,referencePlan:view==='changes'?ownPlan():null,lastChange:lastChange?.round===state.round?lastChange:null,focusSurvey:viewingCensus()});
+ // The SVG is replaced on each click. Keep the start time of any nearby
+ // purchase so rapid edits neither replay nor cut short an earlier gesture.
+ const now=performance.now();
+ if(!lastChange||!motion.checked||view!=='player'||decisionClosed())celebrations.clear();
+ else if(lastChange.action==='protect')celebrations.set(lastChange.cell,now);
+ else celebrations.delete(lastChange.cell);
+ const reactions=new Map();
+ for(const [cell,start] of celebrations){
+  if(now-start>=1900)celebrations.delete(cell);
+  else reactions.set(cell,Math.round(now-start));
+ }
+ $('#map').innerHTML=reserveWorld({round:displayRound(),plan:visiblePlan(),layer,selected:inspected,showCosts,illustrated:!$('#numeric').checked,showData:$('#numeric').checked||showData,borders:showBorders,referencePlan:view==='changes'?ownPlan():null,lastChange:lastChange?.round===state.round?lastChange:null,focusSurvey:viewingCensus(),reactions});
  // The map is rebuilt on edits. Keep idle animations on the same timeline.
  $('#map').style.setProperty('--elapsed',`-${performance.now()}ms`);
  animateFauna($('#map'),motion.checked);
@@ -180,7 +195,9 @@ function applyAction(action,index){
  const result=assessReserveAction(context(),action,index);if(!result.allowed){toast(result.reason);return;}
  settleClock();state.seen[state.round]=true;startAttempt();coach().optimalReached=false;hintShown=null;history[state.round].push([...ownPlan()]);ownPlan()[index]=action==='erase'?null:'protect';inspected=index;$('#parcel-details').open=false;goalPops=result.completed;lastChange={cell:index,round:state.round,action};render();
  const now=evaluateReserve(ownPlan(),round());if(!round().challenge&&now.feasible&&(!evaluateReserve(bestPlans[state.round],round()).feasible||now.cost<evaluateReserve(bestPlans[state.round],round()).cost)){bestPlans[state.round]=[...ownPlan()];save();}
- toast((action==='protect'?'Zona protegida · ':'Reserva retirada · ')+(now.feasible&&result.completed.length?'¡Metas cumplidas! Comprueba tu coste.':result.completed.length?`Meta alcanzada: ${result.completed.map(j=>SPECIES[j].name).join(' y ')}. Coste ${result.totalAfter}.`:`${result.benefits} · coste total ${result.totalAfter}`));
+ const activity=action==='protect'?'Zona protegida':'Reserva retirada';
+ const progress=now.feasible&&result.completed.length?'¡Metas cumplidas! Comprueba tu coste.':result.completed.length?`Meta alcanzada para ${result.completed.map(j=>SPECIES[j].name).join(' y ')}.`:`${result.benefits} · coste total ${result.totalAfter}`;
+ toast(`${activity} · ${round().uncertainty?'Previsión · ':''}${progress}`);
  goalPops=[];
 }
 async function optimize(i){

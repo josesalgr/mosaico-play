@@ -1,5 +1,5 @@
 import {SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=atlas18';
-import {zoneDataMarkup,surveyPresenceMarkup,fieldMarkers} from './zone-data.js?v=rutas20';
+import {zoneDataMarkup,surveyPresenceMarkup,fieldMarkers} from './zone-data.js?v=alegria21';
 import {animalSprite,inside} from './wildlife.js?v=reservas8';
 export const polygonPath=p=>`M${p.map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join('L')}Z`;
 export function polygonCenter(p){let a=0,x=0,y=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],cross=p[i][0]*q[1]-q[0]*p[i][1];a+=cross;x+=(p[i][0]+q[0])*cross;y+=(p[i][1]+q[1])*cross;}return [x/(3*a),y/(3*a)];}
@@ -34,7 +34,7 @@ function landscape(prefix){return `<defs><linearGradient id="${prefix}sanctuary"
  <stop stop-color="#65f054" stop-opacity=".36"/><stop offset=".58" stop-color="#00b368" stop-opacity=".32"/><stop offset="1" stop-color="#00754d" stop-opacity=".58"/>
  </linearGradient><pattern id="${prefix}removed" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V12" stroke="#ad4f4a" stroke-width="5" opacity=".4"/></pattern></defs>
  <image href="./aralia.svg?v=atlas18" width="1200" height="800" pointer-events="none"/>`;}
-export function reserveWorld({round:r,plan,layer='all',selected=-1,showCosts=true,illustrated=false,showData=false,borders=true,mini=false,referencePlan=null,lastChange=null,focusSurvey=false}){
+export function reserveWorld({round:r,plan,layer='all',selected=-1,showCosts=true,illustrated=false,showData=false,borders=true,mini=false,referencePlan=null,lastChange=null,focusSurvey=false,reactions=new Map()}){
  const prefix=`aralia-${++instance}-`,background=landscape(prefix),species=roundSpecies(r),dense=r.units.length>24;
  const zones=r.units.map((u,i)=>{
   const [x,y]=polygonCenter(u.polygon),protectedUnit=plan[i]==='protect',diff=referencePlan?(protectedUnit?(referencePlan[i]?'kept':'added'):(referencePlan[i]?'removed':null)):null;
@@ -44,9 +44,11 @@ export function reserveWorld({round:r,plan,layer='all',selected=-1,showCosts=tru
   const opacity=sanctuary?1:focusSurvey?(protectedUnit?.30:.58):diff==='removed'?1:protectedUnit?.28:layer!=='all'&&present?.2:!present?.7:0;
   const clip=`${prefix}unit-${i}`,visibleSpecies=species.filter(j=>u.v[j]>0&&(layer==='all'||String(j)===String(layer)));
   const animals=mini||showData||focusSurvey||illustrated?'':animalPositions(u,visibleSpecies).map(p=>{const size=dense?38:48;return `<g class="fauna-position" data-animal-species="${p.species}" data-habitat="${u.v[p.species]}" transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})"><svg x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" viewBox="0 0 64 64" overflow="visible"><g class="fauna-creature creature-${p.species}" style="--creature-delay:-${(i+p.species)*1.7}s">${animalSprite(p.species)}</g></svg></g>`;}).join('');
+  const reactionAge=protectedUnit&&!focusSurvey&&!mini&&!referencePlan?reactions.get(i):undefined;
+  const options={showCosts,showData,layer,purchased:protectedUnit,reactionAge};
   const readout = focusSurvey
    ? (protectedUnit ? surveyPresenceMarkup(u,r,layer) : '')
-   : (mini ? '' : illustrated ? fieldMarkers(u,r,{showCosts,showData,layer,purchased:protectedUnit}) : zoneDataMarkup(u,r,{showCosts,showData,layer,purchased:protectedUnit}));
+   : (mini ? '' : illustrated ? fieldMarkers(u,r,options) : zoneDataMarkup(u,r,options));
   const censusNames = species.filter(j=>u.v[j]===1).map(j=>SPECIES[j].name).join(', ');
   const details = focusSurvey
    ? (protectedUnit ? 'Presencias: '+(censusNames||'ninguna') : 'Fuera de tu red')

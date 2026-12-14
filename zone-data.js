@@ -1,7 +1,23 @@
 import {ranges} from './roaming.js?v=rutas20';
-import {portrait,gold,crest} from './field-icons.js?v=vida19';
+import {portrait,gold,crest} from './field-icons.js?v=alegria21';
 import {SPECIES,roundSpecies,zoneValue} from './reserve-model.js?v=atlas18';
 import {zoneDataLayout} from './zone-data-layout.js?v=presencia15';
+
+// Keep the movement of the animal independent of the reaction and of its data.
+function celebrate(j,art,age,{compact=false,left=false,forecast=false}={}){
+ if(age===undefined)return art;
+ const name=['owl','frog','butterfly','orchid'][j];
+ const delay=70+j*92-age;
+ const heart=`<g transform="scale(${left?-1:1} 1)"><g class="joy-heart${forecast?' forecast-heart':''}" opacity="0" stroke-linejoin="round">
+  <path d="M0 10C-3 7-12 1-12-5C-12-12-4-15 0-9C4-15 12-12 12-5C12 1 3 7 0 10Z" fill="#fa4668" stroke="#fff9dc" stroke-width="2.8"/>
+  <path d="M-8-5Q-8-8-5-8" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+ </g></g>`;
+ return `<g data-reaction="${name}" style="--response-delay:${delay}ms" aria-hidden="true">
+  ${compact?'':'<circle class="joy-glow" r="20" fill="#ffe765" stroke="#fff9bf" stroke-width="2" opacity="0"/>'}
+  <g class="response-body">${art}</g>
+  ${compact?'':heart}
+ </g>`;
+}
 
 export function surveyPresenceMarkup(unit, round, layer) {
  const species = roundSpecies(round).filter(j => unit.v[j] === 1);
@@ -10,7 +26,7 @@ export function surveyPresenceMarkup(unit, round, layer) {
  return `<g class="survey-presences" transform="translate(${x} ${y}) scale(${scale})" pointer-events="none" aria-hidden="true">${crest(0,-17,24)}<text class="survey-no-presence" y="17" text-anchor="middle">Sin presencias</text></g>`;
 }
 
-export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',purchased=false}={}){
+export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',purchased=false,reactionAge}={}){
  const species=roundSpecies(r),count=showData?species.length:0;
  const forecast=r.forecast?.[r.units.indexOf(unit)];
  const entryWidth=showData&&forecast?99:showData&&r.uncertainty?73:50;
@@ -25,14 +41,14 @@ export function zoneDataMarkup(unit,r,{showCosts=true,showData=true,layer='all',
   const numbers=forecast
    ? `<text class="zone-before" x="25" y="7">${forecast[j]}%</text><text class="zone-arrow" x="65" y="7">→</text><text class="zone-outcome ${zero?'absent':'present'}" x="84" y="8">${unit.v[j]}</text>`
    : `<text class="${r.uncertainty?'zone-probability':''}" x="27" y="8">${zoneValue(r,unit.v[j])}</text>`;
-  return `<g class="zone-species-value ${zero?'is-zero':''} ${dim?'is-dimmed':''}" data-species="${j}" data-value="${unit.v[j]}" color="${SPECIES[j].color}" transform="translate(${left} ${cy})">${portrait(j,'x="0" y="-12" width="24" height="24"')}${numbers}</g>`;
+  return `<g class="zone-species-value ${zero?'is-zero':''} ${dim?'is-dimmed':''}" data-species="${j}" data-value="${unit.v[j]}" color="${SPECIES[j].color}" transform="translate(${left} ${cy})">${celebrate(j,portrait(j,'x="0" y="-12" width="24" height="24"'),zero||dim?undefined:reactionAge,{compact:true})}${numbers}</g>`;
  }).join(''):'';
  return `<g class="zone-readout" data-readout-width="${width}" data-readout-height="${height}" data-readout-scale="${scale}" transform="translate(${x.toFixed(5)} ${y.toFixed(5)}) scale(${scale.toFixed(6)})" pointer-events="none" aria-hidden="true">${cost}${values}</g>`;
 }
 
 // On the illustrated map each portrait is one presence. Zero values have no
 // marker. The optional numeric view above shows all coefficients explicitly.
-export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',purchased=false,survey=false}={}){
+export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',purchased=false,survey=false,reactionAge}={}){
  const present=roundSpecies(r).filter(j=>unit.v[j]>0);
  if(!present.length)return showCosts?zoneDataMarkup(unit,r,{showData:false,purchased}):'';
  const forecasts=r.uncertainty&&showData;
@@ -56,6 +72,7 @@ export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',pu
  </g>`:(purchased?crest(0,badgeY,34):'');
  const owlWings='<g class="flight-wings" opacity="0" fill="#aa5a33" stroke="#512f2a" stroke-width="1.7" stroke-linejoin="round"><path d="M-9 5Q-11-8-26-10Q-26-4-22-2L-25-3Q-24 4-20 5L-22 6Q-18 10-9 9Z"/><path d="M9 5Q11-8 26-10Q26-4 22-2L25-3Q24 4 20 5L22 6Q18 10 9 9Z"/></g>';
  const frogFeet='<path d="M-5 8Q-21-1-16 12L-20 17L-15 16L-13 19L-5 13 M5 8Q21-1 16 12L20 17L15 16L13 19L5 13" fill="#8ad848" stroke="#1b5137" stroke-width="1.6" stroke-linejoin="round"/>';
+ const chances=[];
  const markers=tracks.map(route=>{
   const {j,home:[cx,cy],size}=route;
   const faded=layer!=='all'&&String(j)!==String(layer);
@@ -63,13 +80,16 @@ export function fieldMarkers(unit,r,{showCosts=true,showData=true,layer='all',pu
   const moving=route.loop.length>0;
   const travel=moving?`data-flight='${JSON.stringify(route,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v)}'`:'';
   const shadow=j===1? `<g class="footprint" transform="translate(${cx} ${cy+16})" opacity=".26"><ellipse rx="15" ry="3.5" fill="#143925"/></g>`:'';
+  const age=faded||survey?undefined:reactionAge;
+  const wings=j===0&&age!==undefined?owlWings.replace('flight-wings','joy-wings'):'';
+  const face=portrait(j,`width="${size}" height="${size}" x="${-size/2}" y="${-size/2}"`);
+  const body=celebrate(j,wings+(j===1?frogFeet:'')+face,age,{left:cx<0,forecast:forecasts});
+  if(forecasts)chances.push(`<text class="chance" text-anchor="middle" x="${cx}" y="${cy+38}" opacity="${faded?.2:1}">${zoneValue(r,unit.v[j])}</text>`);
   return `<g ${marker} opacity="${faded?.2:1}">
    <g ${travel}>${shadow}<g class="traveller" transform="translate(${cx} ${cy})">
-    ${j===0?owlWings:j===1?frogFeet:''}
-    ${portrait(j,`width="${size}" height="${size}" x="${-size/2}" y="${-size/2}"`)}
+    ${j===0?owlWings:''}${body}
    </g></g>
-   ${forecasts?`<text class="chance" text-anchor="middle" x="${cx}" y="${cy+38}">${zoneValue(r,unit.v[j])}</text>`:''}
   </g>`;
  }).join('');
- return `<g class="${survey?'survey-presences':'field-markers'}" transform="translate(${x} ${y}) scale(${scale})" aria-hidden="true">${token}${markers}</g>`;
+ return `<g class="${survey?'survey-presences':'field-markers'}" transform="translate(${x} ${y}) scale(${scale})" aria-hidden="true">${markers}${chances.join('')}${token}</g>`;
 }

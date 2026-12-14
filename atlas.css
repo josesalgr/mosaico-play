@@ -401,3 +401,94 @@ body.still-map :is(.landscape,.mission-bar) *,
 body.still-map .sail{animation:none!important}
 body.still-map :is(.reserve-burst,.purchase-feedback){display:none}
 @media(prefers-reduced-motion:reduce){.reserve-burst,.purchase-feedback{display:none}}
+
+/* One short response per contributing species, on an independent clock.
+   The price, probability, hit target and route keep their own coordinates. */
+#map [data-reaction] :is(.response-body,.joy-wings,.joy-glow,.joy-heart,.happy-eye){
+ transform-origin:0 0;
+ animation-duration:1.28s;
+ animation-delay:var(--response-delay);
+ animation-timing-function:ease-in-out;
+ animation-fill-mode:both;
+ pointer-events:none
+}
+#map [data-reaction] .joy-heart{animation-name:heart-rise;filter:drop-shadow(0 1.5px 1.2px #79333780)}
+#map [data-reaction] .joy-glow{animation-name:warm-glow}
+#map [data-reaction] .happy-eye{animation-name:smiling}
+#map [data-reaction="owl"] .response-body{animation-name:owl-thanks}
+#map [data-reaction="owl"] .joy-wings{animation-name:wing-hug}
+#map [data-reaction="frog"] .response-body{animation-name:leap-for-joy}
+#map [data-reaction="butterfly"] .response-body{animation-name:happy-flight}
+#map [data-reaction="orchid"] .response-body{animation-name:blossom}
+#map .zone-species-value [data-reaction] .response-body{
+ transform-origin:12px 0;animation-name:small-cheer
+}
+.goal-pop{animation:goal-light 1.25s ease-out}
+@keyframes goal-light{
+ 0%,100%{box-shadow:inset 0 0 0 0 transparent}
+ 20%,52%{background:#e2f5c2;box-shadow:inset 0 0 0 2px #93c657}
+}
+@keyframes heart-rise{
+ 0%,9%{opacity:0;transform:translate(18px,-19px) scale(.05) rotate(-18deg)}
+ 25%{opacity:1;transform:translate(21px,-31px) scale(1.03) rotate(12deg)}
+ 38%{transform:translate(21px,-32px) scale(.87) rotate(4deg)}
+ 66%{opacity:1;transform:translate(18px,-34px) scale(.93) rotate(-6deg)}
+ 100%{opacity:0;transform:translate(17px,-44px) scale(.55) rotate(9deg)}
+}
+#map [data-reaction] .forecast-heart{animation-name:forecast-heart}
+@keyframes forecast-heart{
+ 0%,9%{opacity:0;transform:translate(18px,-11px) scale(.05)}
+ 28%{opacity:1;transform:translate(20px,-16px) scale(.76) rotate(10deg)}
+ 67%{opacity:1;transform:translate(19px,-19px) scale(.66)}
+ 100%{opacity:0;transform:translate(19px,-23px) scale(.42)}
+}
+@keyframes warm-glow{
+ 0%,100%{transform:scale(.62);opacity:0}
+ 20%{transform:scale(1.32);opacity:.88}
+ 54%{transform:scale(1.06);opacity:.62}
+ 78%{transform:scale(1.21);opacity:.35}
+}
+@keyframes smiling{
+ 0%,10%,85%,100%{opacity:0}
+ 17%,76%{opacity:1}
+}
+@keyframes owl-thanks{
+ 0%,100%{transform:none}
+ 10%{transform:scale(1.06,.87) translateY(2px)}
+ 29%{transform:translateY(-8px) rotate(-12deg) scale(1.12)}
+ 52%{transform:translateY(-4px) rotate(11deg) scale(1.05)}
+ 74%{transform:translateY(-6px) rotate(-6deg) scale(1.1)}
+ 90%{transform:scale(1.05,.95)}
+}
+@keyframes wing-hug{
+ 0%,8%,93%,100%{opacity:0;transform:scale(.5)}
+ 22%,50%,78%{opacity:1;transform:scale(1.13,1.3)}
+ 36%,64%{opacity:1;transform:scale(.97,-.45)}
+}
+@keyframes leap-for-joy{
+ 0%,100%{transform:none}
+ 10%,50%{transform:translateY(3px) scale(1.12,.8);animation-timing-function:ease-out}
+ 29%{transform:translateY(-14px) rotate(-9deg) scale(1.08,1.16);animation-timing-function:ease-in}
+ 67%{transform:translateY(-9px) rotate(7deg) scale(1.09);animation-timing-function:ease-in}
+ 84%{transform:translateY(2px) scale(1.09,.88)}
+}
+@keyframes happy-flight{
+ 0%{transform:none}
+ 12%{transform:rotate(-18deg) scale(.9)}
+ 36%{transform:translateY(-9px) rotate(145deg) scale(1.16)}
+ 62%{transform:translateY(-5px) rotate(374deg) scale(1.18)}
+ 81%{transform:translateY(-3px) rotate(351deg) scale(1.08)}
+ 100%{transform:rotate(360deg)}
+}
+@keyframes blossom{
+ 0%,100%{transform:none}
+ 12%{transform:scale(.75)}
+ 35%{transform:rotate(23deg) scale(1.26)}
+ 58%{transform:rotate(-12deg) scale(1.11)}
+ 76%{transform:rotate(8deg) scale(1.17)}
+}
+@keyframes small-cheer{
+ 0%,100%{transform:none}
+ 31%,61%{transform:translateY(-2px) scale(1.18)}
+ 46%{transform:scale(.96)}
+}
