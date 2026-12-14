@@ -492,3 +492,63 @@ body.still-map :is(.reserve-burst,.purchase-feedback){display:none}
  31%,61%{transform:translateY(-2px) scale(1.18)}
  46%{transform:scale(.96)}
 }
+
+/* Check a plan without disclosing the reference network. */
+dialog:has(.check-sheet){
+ --sheet-pad:clamp(16px,4vw,27px);
+ width:min(514px,calc(100% - 24px));padding:0;max-height:94dvh;
+ background:var(--cream);overflow:auto
+}
+dialog:has(.check-sheet) .modal-top{
+ margin:0;padding:13px var(--sheet-pad) 11px;background:#103e36;color:var(--cream)
+}
+dialog:has(.check-sheet) .eyebrow{color:#e1f4cb;text-transform:uppercase;letter-spacing:1.55px}
+dialog:has(.check-sheet) .close{background:#ffffff20;color:white}
+dialog:has(.check-sheet) .close:hover{background:#ffffff42}
+.check-sheet{padding:21px var(--sheet-pad) 23px;font-variant-numeric:tabular-nums}
+.check-sheet h2{margin:0;font:800 clamp(23px,5vw,28px)/1.14 system-ui,sans-serif;letter-spacing:-.9px;text-wrap:balance}
+.check-heading{display:flex;align-items:center;gap:12px}
+.check-heading>svg{width:42px;flex:none;filter:drop-shadow(0 3px 0 #74422324)}
+.check-heading h2 span{display:inline-block}
+.check-sheet em{font-style:normal;color:#995108;white-space:nowrap}
+.check-sheet p{font-size:14px;line-height:1.42;margin:9px 0 0}
+.check-covered{display:flex;align-items:center;margin-top:12px;font-size:13px;color:var(--green)}
+.check-covered .portrait{width:28px;height:28px;flex:none}
+.check-covered b{margin-left:9px}
+.check-costs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0 13px}
+.check-costs>div{background:#fff1cf;border:1px solid #efdaaa;border-radius:14px;padding:12px 15px 15px;color:#79410b;font-size:14px;font-weight:650}
+.check-costs>div+div,.check-win .check-costs>div{background:#e2f4dc;border-color:#c3e3bc;color:#075341}
+.check-costs strong{display:block;font-size:clamp(24px,6vw,32px);line-height:1.18;margin:4px 0 10px;letter-spacing:-1px}
+.check-track{height:9px;display:block;background:repeating-linear-gradient(130deg,#f6ba42 0 4px,#ffda77 4px 8px);border-radius:8px;overflow:hidden}
+.check-costs>div+div .check-track{background:#c9e5c4}
+.check-track i{height:100%;display:block;background:#188063}
+.check-sheet .check-history,.check-sheet .check-advice{font-size:13px;color:#44655c}
+.check-sheet .check-note{border-top:1px solid #d5dfcf;padding-top:11px;margin-top:13px;font-size:13px;font-weight:700}
+.check-list{display:grid;margin:15px 0;gap:7px}
+.check-species{display:grid;grid-template-columns:36px 1fr auto 12px;gap:12px;text-align:left;align-items:center;border:1px solid #d8e2d3;background:#fff;border-radius:13px;padding:9px 12px;font-size:14px}
+.check-species:hover{background:#edf8e7;border-color:#659e84}
+.check-species .portrait{width:36px;height:36px}
+.check-species .check-track{height:6px;margin-top:6px;background:#e4e9e1}
+.check-species i{background:var(--tint)}
+.check-species>span:last-child{font-size:24px;color:var(--green)}
+.check-deficit{text-align:right;font-size:13px;color:#914709}
+.check-deficit small{display:block;font-size:12px;color:#4b655b}
+.check-buttons{display:flex;gap:10px;margin-top:19px}
+.check-buttons button{width:auto;flex:1;background:#fff;border:1px solid #c6d9cd;border-radius:12px;color:var(--green);font-weight:750;font-size:14px;line-height:1.25;padding:12px 9px}
+.check-buttons button:hover{background:#e4f4dd}
+.check-buttons button:last-child{background:var(--green);border-color:var(--green);color:white;box-shadow:0 3px 0 #064539}
+.check-buttons button:last-child:hover{background:#064539}
+@media(max-width:480px){
+ .check-sheet{padding-block:16px}
+ .check-covered .portrait{width:22px;height:22px}
+ .check-costs>div{padding:10px;font-size:13px}
+ .check-buttons{flex-direction:column-reverse;gap:9px}
+ .check-species{gap:7px;padding:7px 9px}
+ .check-heading>svg{width:35px}
+}
+@media(max-height:575px){
+ .check-sheet{padding-block:12px}
+ .check-list,.check-costs{margin-block:9px}
+ .check-species{padding-block:4px}
+ .check-buttons{margin-top:11px}
+}

@@ -1,3 +1,4 @@
+import {missingReport,costReport} from './check-dialog.js?v=balance22';
 import {animateFauna} from './roaming.js?v=rutas20';
 import {portrait,gold,tool} from './field-icons.js?v=alegria21';
 import {SPECIES,ROUNDS,roundSpecies,emptyPlan,startingPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=atlas18';
@@ -69,7 +70,7 @@ const viewingCensus=()=>decisionClosed()&&dataBasis==='survey';
 function displayRound(){const s=state.surveys[state.round];return s&&dataBasis==='survey'?revealSurvey(round(),s.seed):round();}
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
 function stopReplay(){clearInterval(replayTimer);replayTimer=null;}
-function openModal(label,html){stopReplay();$('#modal-eyebrow').textContent=label;$('#modal-body').innerHTML=html;if(!$('#modal').open)$('#modal').showModal();}
+function openModal(label,html){stopReplay();$('#modal-eyebrow').textContent=label;$('#modal-body').innerHTML=html;if($('#check-title'))$('#modal').setAttribute('aria-labelledby','check-title');else $('#modal').removeAttribute('aria-labelledby');$('#modal').scrollTop=0;if(!$('#modal').open)$('#modal').showModal();}
 function closeModal(){stopReplay();$('#modal').close();}
 $('#close-modal').addEventListener('click',closeModal);$('#modal').addEventListener('close',stopReplay);
 $('#modal').addEventListener('click',e=>{if(e.target!==$('#modal'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();});
@@ -210,7 +211,22 @@ async function optimize(i){
  }catch(error){console.warn('GLPK no disponible; referencia exacta alternativa.',error);reference[i]=solveReserveExact(r);}return reference[i];
 }
 function mini(plan,r,referencePlan=null){return reserveWorld({round:r,plan,mini:true,referencePlan});}
-function incomplete(e){const r=round(),missing=roundSpecies(r).filter(j=>e.totals[j]<r.targets[j]);openModal('PRIMERO: UNA RED QUE CUMPLA LAS METAS',`<h2 class="modal-title">Tu plan todavía está incompleto.</h2><p class="modal-intro">Cuesta ${e.cost} créditos, pero aún no cumple todas las metas. La comparación de costes se hará entre dos soluciones factibles.</p><div class="missing-goals">${missing.map(j=>`<span>${icon(SPECIES[j].key)} ${SPECIES[j].name}: faltan <strong>${formatCoverage(r,r.targets[j]-e.totals[j])}</strong></span>`).join('')}</div><div class="modal-actions"><button class="secondary" id="result-hint">Ver ${SPECIES[missing[0]].name}</button><button class="primary" id="result-back">Seguir planificando</button></div>`);$('#result-back').addEventListener('click',closeModal);$('#result-hint').addEventListener('click',()=>{layer=String(missing[0]);render();closeModal();});}
+function showCheckResult(){
+ const r=round(),e=evaluateReserve(ownPlan(),r);
+ const report=e.feasible?costReport(r,e,attemptProgress(),coach().lastCheck.method):missingReport(r,e);
+ $('#toast').classList.remove('show');
+ openModal(`Misión ${state.round+1} · ${r.uncertainty?'Previsión':'Resultado'}`,report);
+ $('#check-back').addEventListener('click',closeModal);
+ for(const button of document.querySelectorAll('.check-species')){
+  button.addEventListener('click',()=>{
+   view='player';layer=button.dataset.find;zoom=1;
+   render();closeModal();
+   $('#species-trackers [aria-pressed="true"]')?.focus({preventScroll:true});
+  });
+ }
+ $('#check-next')?.addEventListener('click',()=>{closeModal();setRound(state.round+1);});
+ $('#check-survey')?.addEventListener('click',()=>{closeModal();commitSurvey();});
+}
 function attachReplay(player,ref,r,comparison){
  const steps=comparison.steps;let position=steps.length-1;
  const paint=()=>{const step=steps[position],e=evaluateReserve(step.plan,r);$('#replay-map').innerHTML=mini(step.plan,r,player);$('#replay-caption').textContent=position===steps.length-1?`Plan final: coste ${e.cost} · ${e.met}/${e.totalGoals} metas cumplidas`:`Demostración ${position}/${steps.length-1}: ${step.text} · coste ${step.cost} · ${e.met}/${e.totalGoals} metas`;$('#replay-range').value=String(position);$('#replay-range').setAttribute('aria-valuetext',`${position} de ${steps.length-1}. ${step.text}`);};
@@ -219,7 +235,7 @@ function attachReplay(player,ref,r,comparison){
  $('#replay-play').addEventListener('click',()=>{if(replayTimer){stopReplay();$('#replay-play').textContent='Continuar';return;}if(position===steps.length-1)position=0;paint();$('#replay-play').textContent='Pausar';replayTimer=setInterval(()=>{position++;paint();if(position===steps.length-1){stopReplay();$('#replay-play').textContent='Volver a ver';}},750);});paint();
 }
 async function showSolution(){
- const i=state.round,r=round(),player=[...(state.surveys[i]?.plan??ownPlan())],e=evaluateReserve(player,r);if(!e.feasible){incomplete(e);return;}evaluating=true;lastChange=null;goalPops=[];renderTrackers();
+ const i=state.round,r=round(),player=[...(state.surveys[i]?.plan??ownPlan())],e=evaluateReserve(player,r);if(!e.feasible){view='player';render();showCheckResult();return;}evaluating=true;lastChange=null;goalPops=[];renderTrackers();
  try{const ref=await optimize(i),optimal=evaluateReserve(ref.plan,r),comparison=reserveComparison(player,ref.plan,r),saving=e.cost-ref.cost;
   coach().revealed=true;
   if(!r.challenge&&(!evaluateReserve(bestPlans[i],r).feasible||e.cost<evaluateReserve(bestPlans[i],r).cost))bestPlans[i]=[...player];save();render();
@@ -307,19 +323,16 @@ function restartMission(){
 async function compare(){
  if(evaluating)return;if(decisionClosed()){if(!viewingCensus()){view='player';dataBasis='survey';layer='all';render();}else showCensusResults();return;}
  settleClock();const i=state.round,r=round(),plan=[...ownPlan()],c=coach();startAttempt();hintShown=null;view='player';dataBasis='forecast';lastChange=null;goalPops=[];$('#modal-body').textContent='';
- if(checkedCurrent()){render();return;}
- if(!evaluateReserve(plan,r).feasible){recordCheck(c,checkReserve(plan,r));c.optimalReached=false;render();return;}
- const challengeAlreadyComplete=r.challenge&&missionComplete(i);
+ if(checkedCurrent()){render();showCheckResult();return;}
+ if(!evaluateReserve(plan,r).feasible){recordCheck(c,checkReserve(plan,r));c.optimalReached=false;render();showCheckResult();return;}
  evaluating=true;render();
  try{
   const ref=await optimize(i);recordCheck(c,checkReserve(plan,r,ref));c.optimalReached=c.lastCheck.kind==='optimal';
   if(c.optimalReached&&c.timed&&state.timerEnabled&&!c.revealed&&!c.hints)c.bestMs=c.bestMs===null?c.elapsedMs:Math.min(c.bestMs,c.elapsedMs);
   if(!evaluateReserve(bestPlans[i],r).feasible||evaluateReserve(plan,r).cost<evaluateReserve(bestPlans[i],r).cost)bestPlans[i]=[...plan];
-  if(r.challenge&&!challengeAlreadyComplete&&missionComplete(i)){
-   toast(c.optimalReached?'¡Coste mínimo alcanzado!':`¡Reto cumplido! Te quedan ${c.lastCheck.gap} cr hasta el mínimo.`);
-  }
  }catch(error){console.error(error);toast('No se pudo completar la comprobación. Tu red sigue guardada.');}
  finally{evaluating=false;render();}
+ if(checkedCurrent())showCheckResult();
 }
 async function requestHint(){
  if(evaluating||decisionClosed()||view!=='player')return;

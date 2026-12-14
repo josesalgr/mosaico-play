@@ -1,6 +1,6 @@
 # Mosaico · Reservas de Aralia
 
-[Jugar](https://josesalgr.github.io/mosaico-play/?v=alegria21).
+[Jugar](https://josesalgr.github.io/mosaico-play/?v=balance22).
 
 Juego educativo de José Salgado-Rojas sobre selección de reservas: cumplir metas de representación al menor coste y medir tu distancia a un MILP con los mismos datos, costes y metas.
 
