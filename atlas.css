@@ -83,9 +83,9 @@ h1#level-title{font-size:clamp(21px,1.8vw,26px);font-weight:800;letter-spacing:-
 .mini-country{overflow:hidden;background:#ade4e1}
 .parcel-zone{outline:none;cursor:pointer}
 .parcel-hit{stroke-linejoin:round;transition:fill-opacity .16s}
-@media(hover:hover){.parcel-zone:hover .parcel-hit{fill:#fffadd;fill-opacity:.24;stroke:#fff;stroke-width:6;stroke-opacity:1}}
+@media(hover:hover){.parcel-zone:not(.is-protect):hover .parcel-hit{fill:#fffadd;fill-opacity:.24;stroke:#fff;stroke-width:6;stroke-opacity:1}}
 .parcel-zone:focus-visible .parcel-hit{stroke:#08385a;stroke-width:8;stroke-opacity:1}
-.parcel-zone:focus-visible .reserve-rim{stroke:#fefe8b}
+.parcel-zone:focus-visible .reserve-edge path:last-child{stroke:#08385a}
 .price-tag{filter:drop-shadow(0 3px 1px #30351f55)}
 .price-tag>path:first-child{fill:#fffcee;stroke:#a67a3e;stroke-width:1.8}
 .price-tag.bought>path:first-child{fill:#005c43;stroke:#fffce5;stroke-width:2.6}
@@ -93,7 +93,7 @@ h1#level-title{font-size:clamp(21px,1.8vw,26px);font-weight:800;letter-spacing:-
 .price-tag.bought text{fill:white}
 .habitat-marker svg,.survey-presence svg{filter:drop-shadow(1.7px 0 white) drop-shadow(-1.7px 0 white) drop-shadow(0 -1.7px white) drop-shadow(0 2px white) drop-shadow(0 3px 1.5px #1f382c55)}
 .chance{fill:#122e33;stroke:#fffef0;stroke-width:6px;paint-order:stroke;stroke-linejoin:round;font-size:23px;font-weight:800;letter-spacing:-.9px}
-.just-protect .price-tag>svg,.goal-pop .species-avatar svg{animation:purchase-stamp .4s ease;transform-box:fill-box;transform-origin:center}
+.goal-pop .species-avatar svg{animation:purchase-stamp .4s ease;transform-box:fill-box;transform-origin:center}
 @keyframes bob{50%{transform:translateY(-4px) rotate(4deg)}}
 .board-footer{justify-self:center;gap:8px 16px;background:var(--cream);box-shadow:var(--shadow);padding:6px 10px;border-radius:15px;color:#244b42;max-width:100%;flex-wrap:wrap;justify-content:center;position:relative}
 .board-edit,.zoom-controls{gap:3px}
@@ -323,3 +323,98 @@ dialog:has(.brief-art) .eyebrow{background:#113f36;color:white;border-radius:10p
  .board-footer .map-click-hint{font-size:11px}
  .board-footer .map-click-hint i{display:none}
 }
+
+/* Life in the reserves. Only the portraits move, never their measurements. */
+#map .is-protect:not(.diff-added,.diff-kept) .parcel-hit{fill-opacity:1}
+#map .is-protect:hover .parcel-hit{filter:brightness(1.09)}
+#map .is-protect:hover .reserve-edge path:nth-child(3){stroke:#fffde3}
+.reserve-crest{filter:drop-shadow(0 2px 1.5px #003d2c66)}
+.price-tag.bought>path:first-child{fill:#004b39;stroke:#ffe378;stroke-width:3}
+.reserve-edge,.reserve-burst,.reserve-crest{pointer-events:none}
+#map .reserve-country .just-protect .parcel-hit{animation:none}
+#map .just-protect .reserve-crest>g{
+ transform-box:fill-box;transform-origin:center;animation:crest-arrival .68s cubic-bezier(.19,.7,.24,1) both;
+}
+#map .just-protect .reserve-edge{animation:light-border .85s ease-out both}
+.claim-wave{transform-origin:0 0;animation:expand-wave .8s ease-out both}
+.reserve-spark{animation:leaf-scatter 1s cubic-bezier(.17,.61,.28,1) var(--lag) both}
+@keyframes leaf-scatter{
+ 0%{opacity:0;transform:translateY(-28px) scale(.3) rotate(-35deg)}
+ 22%{opacity:1}
+ 55%{opacity:1;transform:translateY(-93px) scale(1.2) rotate(33deg)}
+ 100%{opacity:0;transform:translateY(-117px) scale(.5) rotate(95deg)}
+}
+@keyframes light-border{
+ 0%{opacity:.15}
+ 35%{opacity:1;filter:brightness(1.9)}
+ 100%{filter:brightness(1)}
+}
+@keyframes expand-wave{
+ from{opacity:1;transform:scale(.3)}
+ to{opacity:0;transform:scale(1.85)}
+}
+@keyframes crest-arrival{
+ 0%{transform:translateY(-14px) scale(1.75) rotate(-22deg);opacity:0}
+ 34%{transform:scale(.84) rotate(5deg);opacity:1}
+ 56%{transform:scale(1.17) rotate(-4deg)}
+ 100%{transform:none}
+}
+/* An offset per parcel keeps motion independent, including after a redraw. */
+:is(.habitat-marker,.survey-presence) .portrait{overflow:visible}
+:is(.habitat-marker,.survey-presence) :is(.portrait>g,.animal-eye,.butterfly-wings){
+ transform-box:fill-box;transform-origin:center;
+ animation-timing-function:ease-in-out;
+ animation-iteration-count:infinite;
+ animation-delay:calc(var(--elapsed,0s) + var(--phase,0s))
+}
+:is(.habitat-marker,.survey-presence) .portrait-0>g{
+ animation-name:owl-look;animation-duration:6.4s;transform-origin:50% 80%
+}
+:is(.habitat-marker,.survey-presence) .animal-eye{animation-name:blink;animation-duration:4.7s}
+:is(.habitat-marker,.survey-presence) .portrait-1>g{
+ animation-name:frog-hop;animation-duration:5.6s;transform-origin:center bottom
+}
+:is(.habitat-marker,.survey-presence) .portrait-1 .animal-eye{animation-duration:6.8s}
+:is(.habitat-marker,.survey-presence) .portrait-2>g{animation-name:butterfly-drift;animation-duration:3.85s}
+:is(.habitat-marker,.survey-presence) .butterfly-wings{animation-name:flutter;animation-duration:3.2s}
+:is(.habitat-marker,.survey-presence) .portrait-3>g{
+ animation-name:orchid-sway;animation-duration:5s;transform-origin:50% 90%
+}
+@keyframes blink{
+ 0%,32%,36%,100%{transform:scaleY(1)}
+ 34%{transform:scaleY(.08)}
+}
+@keyframes owl-look{
+ 0%,12%,52%,90%,100%{transform:rotate(0)}
+ 17%,24%{transform:rotate(-13deg)}
+ 28%,40%{transform:rotate(8deg)}
+ 80%,84%{transform:translateY(-2px) rotate(5deg)}
+}
+@keyframes frog-hop{
+ 0%,48%,68%,100%{transform:none}
+ 26%{transform:scale(1.02,.96)}
+ 51%{transform:scale(1.1,.8)}
+ 53%{transform:translateY(-5px) scale(.94,1.08);animation-timing-function:ease-out}
+ 56%{transform:translateY(-10px) rotate(-4deg);animation-timing-function:ease-in}
+ 60%{transform:scale(1.11,.82)}
+ 63%{transform:scale(.97,1.04)}
+}
+@keyframes butterfly-drift{
+ 0%,100%{transform:translate(-1px,0) rotate(-6deg)}
+ 34%{transform:translate(2px,-6px) rotate(7deg)}
+ 64%{transform:translate(-2px,-3px) rotate(-3deg)}
+}
+@keyframes flutter{
+ 0%,13%,25%,38%,73%,88%,100%{transform:scaleX(1)}
+ 7%,31%,81%{transform:scaleX(.54)}
+ 19%,56%{transform:scaleX(.8)}
+}
+@keyframes orchid-sway{
+ 0%,100%{transform:rotate(-6deg)}
+ 48%{transform:rotate(7deg)}
+ 76%{transform:rotate(-1deg)}
+}
+body.still-map :is(.landscape,.mission-bar) *,
+body.still-map .sail{animation:none!important}
+body.still-map :is(.reserve-burst,.purchase-feedback){display:none}
+@media(prefers-reduced-motion:reduce){.reserve-burst,.purchase-feedback{display:none}}

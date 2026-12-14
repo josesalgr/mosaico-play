@@ -1,6 +1,6 @@
-import {portrait,gold,tool} from './field-icons.js';
+import {portrait,gold,tool} from './field-icons.js?v=vida19';
 import {SPECIES,ROUNDS,roundSpecies,emptyPlan,startingPlan,combinationCount,evaluateReserve,assessReserveAction,buildReserveMILP,solveReserveExact,reserveComparison,revealSurvey,formatCoverage,zoneValue} from './reserve-model.js?v=atlas18';
-import {reserveWorld} from './reserve-world.js?v=atlas18';
+import {reserveWorld} from './reserve-world.js?v=vida19';
 import {icon} from './icons.js';
 import {newCoach,planKey,checkReserve,recordCheck,checkProgress,reserveHint,advanceClock,formatTime} from './reserve-coach.js?v=atlas18';
 import {campaignStorageKey,restoreCampaign,serializeCampaign} from './campaign-state.js?v=atlas18';
@@ -19,6 +19,24 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape')for(const panel of document.querySelectorAll('details[open]'))panel.open=false;
 });
 function stored(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+const motion=$('#map-motion'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function syncMotion(){
+ // Re-enabling ambient motion should never replay the last purchase.
+ document.querySelectorAll('#map .reserve-burst,#map .purchase-feedback').forEach(el=>el.remove());
+ document.querySelectorAll('#map .just-protect,.goal-pop').forEach(el=>el.classList.remove('just-protect','goal-pop'));
+ document.body.classList.toggle('still-map',!motion.checked);
+}
+function updateMotion(){
+ motion.disabled=reduced.matches;
+ motion.checked=!reduced.matches&&stored('mosaico-motion')!==false;
+ syncMotion();
+}
+motion.addEventListener('change',()=>{
+ try{localStorage.setItem('mosaico-motion',JSON.stringify(motion.checked));}catch{}
+ syncMotion();
+});
+reduced.addEventListener('change',updateMotion);
+updateMotion();
 const restored=restoreCampaign(stored(campaignStorageKey)??stored('mosaico-reserves-v3')??stored('mosaico-reserves-v2'));
 const bestPlans=restored.bestPlans;
 const state={round:restored.round,plans:restored.plans,seen:restored.seen,surveys:restored.surveys,coaches:restored.coaches,timerEnabled:restored.timerEnabled};
@@ -30,7 +48,7 @@ function missionComplete(index) {
 }
 let dataBasis=state.surveys[state.round]?'survey':'forecast';
 let view='player',layer='all',inspected=-1,zoom=1,showData=true,showCosts=true,showBorders=true;
-let lastChange=null,goalPops=[],effectTimer,toastTimer,dragged=false,dragStart=null,replayTimer=null,evaluating=false;
+let lastChange=null,goalPops=[],toastTimer,dragged=false,dragStart=null,replayTimer=null,evaluating=false;
 const history=ROUNDS.map(()=>[]),reference=state.surveys.map(s=>s?.reference??null);
 const round=()=>ROUNDS[state.round],ownPlan=()=>state.plans[state.round],visiblePlan=()=>view==='player'||!reference[state.round]?ownPlan():reference[state.round].plan;
 let glpkPromise;
@@ -56,6 +74,9 @@ function fitMapSize(){const viewport=$('#map-viewport'),r=viewport.getBoundingCl
 function renderMap(){
  const focused=document.activeElement?.closest?.('[data-cell]'),restoreFocus=focused&&$('#map').contains(focused)?focused.dataset.cell:null;
  $('#map').innerHTML=reserveWorld({round:displayRound(),plan:visiblePlan(),layer,selected:inspected,showCosts,illustrated:!$('#numeric').checked,showData:$('#numeric').checked||showData,borders:showBorders,referencePlan:view==='changes'?ownPlan():null,lastChange:lastChange?.round===state.round?lastChange:null,focusSurvey:viewingCensus()});
+ // The map is rebuilt on edits. Keep idle animations on the same timeline.
+ $('#map').style.setProperty('--elapsed',`-${performance.now()}ms`);
+ lastChange=null;
  if(hintShown?.round===round().id&&hintShown.key===planKey(ownPlan()))for(const i of hintShown.focus)$('#map').querySelector(`[data-cell="${i}"]`)?.classList.add('hint-focus');
  if(restoreFocus!==null)$('#map').querySelector(`[data-cell="${restoreFocus}"]`)?.focus({preventScroll:true});
  $('#difference-key').hidden=view!=='changes';fitMapSize();$('#zoom-out').disabled=zoom<=1;$('#zoom-in').disabled=zoom>=2.2;
@@ -86,7 +107,7 @@ function renderSurveyTrackers(progress) {
 function renderTrackers(){
  const r=displayRound(),e=evaluateReserve(visiblePlan(),r),species=roundSpecies(r);
  $('#cost-label').textContent=view==='player'?'Coste de tu plan':dataBasis==='survey'?(reference[state.round]?.method==='exact'?'Coste plan exacto':'Coste plan MILP'):reference[state.round]?.method==='MILP'?'Coste óptimo MILP':'Coste óptimo exacto';$('#cost').innerHTML=`${e.cost} <small>créditos</small>`;
- $('#round-scale').textContent=`Misión ${state.round+1} · ${r.units.length} zonas`;$('#goals-target').textContent=r.uncertainty?'Zonas esperadas':r.revealed?'Zonas ocupadas':formatCoverage(r,r.targets[species[0]])+' por especie';
+ $('#round-scale').textContent=`${e.count} de ${r.units.length} protegidas`;$('#goals-target').textContent=r.uncertainty?'Zonas esperadas':r.revealed?'Zonas ocupadas':formatCoverage(r,r.targets[species[0]])+' por especie';
  const goalReached=r.challenge&&checkedCurrent()&&coach().lastCheck.kind!=='missing'&&coach().lastCheck.cost<=r.challenge.costGoal;
  $('#round-scale').classList.toggle('cost-goal',Boolean(r.challenge));
  $('#round-scale').classList.toggle('cost-goal-met',Boolean(goalReached));
@@ -156,8 +177,8 @@ function applyAction(action,index){
  const result=assessReserveAction(context(),action,index);if(!result.allowed){toast(result.reason);return;}
  settleClock();state.seen[state.round]=true;startAttempt();coach().optimalReached=false;hintShown=null;history[state.round].push([...ownPlan()]);ownPlan()[index]=action==='erase'?null:'protect';inspected=index;$('#parcel-details').open=false;goalPops=result.completed;lastChange={cell:index,round:state.round,action};render();
  const now=evaluateReserve(ownPlan(),round());if(!round().challenge&&now.feasible&&(!evaluateReserve(bestPlans[state.round],round()).feasible||now.cost<evaluateReserve(bestPlans[state.round],round()).cost)){bestPlans[state.round]=[...ownPlan()];save();}
- toast(now.feasible&&result.completed.length?'¡Metas cumplidas! Comprueba tu coste.':result.completed.length?`Meta alcanzada: ${result.completed.map(j=>SPECIES[j].name).join(' y ')}. Coste ${result.totalAfter}.`:`${result.benefits} · coste total ${result.totalAfter}`);
- clearTimeout(effectTimer);effectTimer=setTimeout(()=>{lastChange=null;goalPops=[];renderMap();renderTrackers();},2100);
+ toast((action==='protect'?'Zona protegida · ':'Reserva retirada · ')+(now.feasible&&result.completed.length?'¡Metas cumplidas! Comprueba tu coste.':result.completed.length?`Meta alcanzada: ${result.completed.map(j=>SPECIES[j].name).join(' y ')}. Coste ${result.totalAfter}.`:`${result.benefits} · coste total ${result.totalAfter}`));
+ goalPops=[];
 }
 async function optimize(i){
  if(reference[i])return reference[i];const r=ROUNDS[i];
@@ -187,7 +208,7 @@ async function showSolution(){
   attachReplay(player,ref,r,comparison);$('#retry').addEventListener('click',()=>{view='player';render();closeModal();});$('#explore-survey')?.addEventListener('click',()=>{view='player';dataBasis='survey';layer='all';render();closeModal();});$('#new-attempt')?.addEventListener('click',restartMission);$('#explore-difference').addEventListener('click',()=>{view='changes';dataBasis='forecast';render();closeModal();});$('#next-round')?.addEventListener('click',()=>{closeModal();setRound(i+1);});$('#finish-rounds')?.addEventListener('click',closeModal);
  }catch(error){console.error(error);toast('No se pudo completar la comparación. Tu plan sigue guardado.');}finally{evaluating=false;render();}
 }
-function help(){openModal('TRES MISIONES EN ARALIA',`<h2 class="modal-title">Construye tu red y compárala con el MILP.</h2><div class="steps"><div><span class="step-no">1</span><h3>Lee las distribuciones</h3><p>Lee los datos dentro de cada zona del mapa: la moneda indica el coste. Cada especie dibujada aporta una presencia. Las que no aparecen aportan cero. En Ajustes puedes ver todos los valores. En la última misión verás porcentajes. Pulsa una especie para resaltar su distribución.</p></div><div><span class="step-no">2</span><h3>Selecciona reservas</h3><p>Pulsa una zona para comprarla y vuelve a pulsarla para retirarla. Una marca verde confirma la compra. Tu objetivo es cumplir todas las metas al menor coste; Deshacer recupera la selección anterior.</p></div><div><span class="step-no">3</span><h3>Mejora tu intento</h3><p>Comprobar muestra cuánto has ahorrado desde tu intento anterior y cuánto falta para el mínimo, sin enseñar la red del MILP. Las dos redes deben cumplir las mismas metas para comparar costes.</p></div></div><p class="modal-intro">Tres misiones: inicio, combinación e incertidumbre. Tras el tutorial se juega con 12 zonas. Comprobar muestra la distancia al mínimo y mantiene la solución oculta; puedes pedir pistas o revelarla voluntariamente. El cronómetro personal es opcional, con comprobaciones libres. La última misión revela un censo después de cerrar la decisión. Aralia y sus datos son ficticios. Las figuras muestran presencia, no número de animales. Puedes usar el teclado: Tab cambia de zona y Enter o Espacio compra o retira.</p><div class="modal-actions"><button class="primary" id="help-back">Volver al mapa</button></div>`);$('#help-back').addEventListener('click',closeModal);}
+function help(){openModal('TRES MISIONES EN ARALIA',`<h2 class="modal-title">Construye tu red y compárala con el MILP.</h2><div class="steps"><div><span class="step-no">1</span><h3>Lee las distribuciones</h3><p>Lee los datos dentro de cada zona del mapa: la moneda indica el coste. Cada especie dibujada aporta una presencia. Las que no aparecen aportan cero. En Ajustes puedes ver todos los valores. En la última misión verás porcentajes. Pulsa una especie para resaltar su distribución.</p></div><div><span class="step-no">2</span><h3>Selecciona reservas</h3><p>Pulsa una zona para comprarla y vuelve a pulsarla para retirarla. Un escudo con borde dorado marca cada zona protegida. Tu objetivo es cumplir todas las metas al menor coste; Deshacer recupera la selección anterior.</p></div><div><span class="step-no">3</span><h3>Mejora tu intento</h3><p>Comprobar muestra cuánto has ahorrado desde tu intento anterior y cuánto falta para el mínimo, sin enseñar la red del MILP. Las dos redes deben cumplir las mismas metas para comparar costes.</p></div></div><p class="modal-intro">Tres misiones: inicio, combinación e incertidumbre. Tras el tutorial se juega con 12 zonas. Comprobar muestra la distancia al mínimo y mantiene la solución oculta; puedes pedir pistas o revelarla voluntariamente. El cronómetro personal es opcional, con comprobaciones libres. La última misión revela un censo después de cerrar la decisión. Aralia y sus datos son ficticios. Las figuras muestran presencia, no número de animales. Puedes usar el teclado: Tab cambia de zona y Enter o Espacio compra o retira.</p><div class="modal-actions"><button class="primary" id="help-back">Volver al mapa</button></div>`);$('#help-back').addEventListener('click',closeModal);}
 function modelInfo(){openModal('SELECCIÓN DE RESERVAS',`<h2 class="modal-title">Minimizar el coste cumpliendo las metas.</h2><div class="model-copy"><p>Cada unidad i puede seleccionarse (xᵢ = 1) o dejarse fuera (xᵢ = 0). Cada zona comprada contribuye a la meta de cada especie. En las dos primeras misiones, su aporte es 1 si la especie está presente y 0 si está ausente. En la tercera, el aporte es la probabilidad de presencia.</p><div class="formula">Minimizar ∑ costeᵢ · xᵢ<br>∑ aporteᵢₛ · xᵢ ≥ metaₛ, para cada especie s<br>xᵢ ∈ {0, 1}</div><p>Es un modelo binario de selección de reservas, dentro de la programación lineal entera mixta (MILP). Las tres misiones mantienen esta formulación. La suma de probabilidades por especie da el número esperado de zonas ocupadas. La meta de la última misión se formula sobre esa suma.</p><p>GLPK / glpk.js resuelve el modelo real en tu navegador. Solo se muestra un óptimo MILP cuando GLPK devuelve un certificado GLP_OPT. Si falla, se identifica una referencia por programación dinámica exacta independiente.</p><p>El país, los costes y las contribuciones de hábitat son ficticios y didácticos. La última misión usa probabilidades ficticias de ocupación. El censo simula un resultado binario por cada par de zona y especie, con sorteos independientes y detección perfecta. El solver solo conoce las probabilidades. Comprobar no revela la red de referencia ni el censo. Tras cerrar explícitamente la decisión se genera un censo compartido y se evalúan ambas redes. No se resuelve un modelo robusto ni se garantiza cumplir las metas bajo todos los escenarios. El tutorial de 6 zonas es independiente del mapa de 12. Las metas son de representación, no una garantía de persistencia poblacional. El juego no ejecuta R ni multiscape.</p><p><a href="./vendor/LICENSE" target="_blank" rel="noopener">Licencia del solver</a> · <a href="./reserve-model.js" target="_blank" rel="noopener">Datos y formulación</a>.</p></div><div class="modal-actions"><button class="primary" id="model-back">Volver al juego</button></div>`);$('#model-back').addEventListener('click',closeModal);}
 
 $('#mission-nav').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(b)setRound(Number(b.dataset.round));});$('#brief').addEventListener('click',showBrief);$('#help').addEventListener('click',help);$('#model-info').addEventListener('click',modelInfo);
